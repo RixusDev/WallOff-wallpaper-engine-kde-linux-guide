@@ -32,6 +32,7 @@ pub struct SystemStatus {
     pub autogame_restore_delay_sec: u32,
     pub last_vram_saved_mb: Option<u64>,
     pub last_vram_saved_at: Option<String>,
+    pub last_ram_saved_mb: Option<u64>,
     pub stale_game_mode_recovery: bool,
     pub vram_used_mb: Option<u64>,
     pub vram_total_mb: Option<u64>,
@@ -40,6 +41,15 @@ pub struct SystemStatus {
     pub monitor_count: u32,
     pub vulkan_device_lost_detected: bool,
     pub has_pacman: bool,
+    pub game_mode_scope: String,
+    pub backend_mode: String,
+    pub waywallen_installed: bool,
+    pub has_flatpak: bool,
+    pub plasma_ram_mb: Option<u64>,
+    pub waywallen_ram_mb: Option<u64>,
+    pub sys_ram_used_mb: Option<u64>,
+    pub sys_ram_total_mb: Option<u64>,
+    pub high_plasma_ram_detected: bool,
 }
 
 pub fn get_local_commit() -> Option<String> {
@@ -356,6 +366,82 @@ pub fn has_pacman_installed() -> bool {
     run_cmd("pacman", &["--version"]).is_ok()
 }
 
+pub fn is_waywallen_installed() -> bool {
+    if run_cmd("waywallen-switch", &["--help"]).is_ok() {
+        return true;
+    }
+    run_cmd("flatpak", &["info", "org.waywallen.waywallen"]).is_ok()
+}
+
+pub fn has_flatpak_installed() -> bool {
+    run_cmd("flatpak", &["--version"]).is_ok()
+}
+
+/// Reads total VmRSS (in MB) for all processes matching `target_comm` directly from /proc (zero subprocesses).
+pub fn read_process_rss_mb(target_comm: &str) -> Option<u64> {
+    let entries = fs::read_dir("/proc").ok()?;
+    let mut total_kb: u64 = 0;
+    let mut found = false;
+    for entry in entries.flatten() {
+        let fname = entry.file_name();
+        let Some(name_str) = fname.to_str() else {
+            continue;
+        };
+        if !name_str.bytes().all(|b| b.is_ascii_digit()) {
+            continue;
+        }
+        let comm_path = entry.path().join("comm");
+        let Ok(comm) = fs::read_to_string(&comm_path) else {
+            continue;
+        };
+        if comm.trim() != target_comm {
+            continue;
+        }
+        if let Ok(status_txt) = fs::read_to_string(entry.path().join("status")) {
+            for line in status_txt.lines() {
+                if let Some(rest) = line.strip_prefix("VmRSS:") {
+                    if let Some(kb) = rest
+                        .split_whitespace()
+                        .next()
+                        .and_then(|n| n.parse::<u64>().ok())
+                    {
+                        total_kb = total_kb.saturating_add(kb);
+                        found = true;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    if found {
+        Some(total_kb / 1024)
+    } else {
+        None
+    }
+}
+
+pub fn read_system_ram_mb() -> (Option<u64>, Option<u64>) {
+    let Ok(raw) = fs::read_to_string("/proc/meminfo") else {
+        return (None, None);
+    };
+    let mut total_kb: Option<u64> = None;
+    let mut avail_kb: Option<u64> = None;
+    for line in raw.lines() {
+        if let Some(rest) = line.strip_prefix("MemTotal:") {
+            total_kb = rest.split_whitespace().next().and_then(|n| n.parse().ok());
+        } else if let Some(rest) = line.strip_prefix("MemAvailable:") {
+            avail_kb = rest.split_whitespace().next().and_then(|n| n.parse().ok());
+        }
+        if total_kb.is_some() && avail_kb.is_some() {
+            break;
+        }
+    }
+    match (total_kb, avail_kb) {
+        (Some(t), Some(a)) => (Some(t.saturating_sub(a) / 1024), Some(t / 1024)),
+        _ => (None, None),
+    }
+}
+
 fn detect_recent_vk_device_lost() -> bool {
     run_cmd(
         "journalctl",
@@ -390,10 +476,38 @@ pub fn get_system_status_sync() -> SystemStatus {
         None
     };
     let gpu = read_gpu_metrics();
-    let game_mode_active = is_game_mode_active();
+    let cfg_dir = home.join(".config/we-kde-helper");
+    let game_mode_scope = fs::read_to_string(cfg_dir.join("gamemode-scope.txt"))
+        .map(|s| {
+            if s.trim() == "primary" {
+                "primary".to_string()
+            } else {
+                "all".to_string()
+            }
+        })
+        .unwrap_or_else(|_| "all".to_string());
+    let backend_mode = fs::read_to_string(cfg_dir.join("backend-mode.txt"))
+        .map(|s| match s.trim() {
+            "waywallen" => "waywallen".to_string(),
+            "hybrid" => "hybrid".to_string(),
+            _ => "kde".to_string(),
+        })
+        .unwrap_or_else(|_| "kde".to_string());
+    let state_dir = home.join(".local/state/we-kde-helper");
+    let state_file_path = state_dir.join("game-mode-state.txt");
+    let state_file_exists = state_file_path.exists();
+    let game_mode_active = if backend_mode == "hybrid" {
+        let stopped = fs::read_to_string(&state_file_path)
+            .map(|s| s.contains("waywallen=stopped"))
+            .unwrap_or(false);
+        Some(stopped)
+    } else if game_mode_scope == "primary" && state_file_exists {
+        Some(true)
+    } else {
+        is_game_mode_active()
+    };
     let (wallpaper_fps, wallpaper_msaa_off) = read_wallpaper_fps_msaa();
 
-    let cfg_dir = home.join(".config/we-kde-helper");
     let autogame_exceptions = fs::read_to_string(cfg_dir.join("autogame-ignore.txt"))
         .map(|s| parse_ignore_list(&s))
         .unwrap_or_default();
@@ -406,12 +520,13 @@ pub fn get_system_status_sync() -> SystemStatus {
         .map(clamp_restore_delay)
         .unwrap_or(5);
 
-    let state_dir = home.join(".local/state/we-kde-helper");
     let (last_vram_saved_mb, last_vram_saved_at) =
         fs::read_to_string(state_dir.join("last-vram-saved.txt"))
             .map(|s| parse_vram_saved_record(&s))
             .unwrap_or((None, None));
-    let state_file_exists = state_dir.join("game-mode-state.txt").exists();
+    let (last_ram_saved_mb, _) = fs::read_to_string(state_dir.join("last-ram-saved.txt"))
+        .map(|s| parse_vram_saved_record(&s))
+        .unwrap_or((None, None));
     let auto_game_mode_active = is_auto_game_mode_active();
     let battery_mode_active = fs::read_to_string(cfg_dir.join("battery-mode.txt"))
         .map(|s| s.trim() == "1")
@@ -421,6 +536,11 @@ pub fn get_system_status_sync() -> SystemStatus {
     let kconfig_update_warning = check_kconfig_update_warning();
     let stale_game_mode_recovery =
         state_file_exists && game_mode_active == Some(true) && !is_any_game_running_now();
+
+    let plasma_ram_mb = read_process_rss_mb("plasmashell");
+    let waywallen_ram_mb = read_process_rss_mb("waywallen");
+    let (sys_ram_used_mb, sys_ram_total_mb) = read_system_ram_mb();
+    let high_plasma_ram_detected = plasma_ram_mb.map(|mb| mb >= 1536).unwrap_or(false);
 
     SystemStatus {
         app_version: APP_VERSION.to_string(),
@@ -446,6 +566,7 @@ pub fn get_system_status_sync() -> SystemStatus {
         autogame_restore_delay_sec,
         last_vram_saved_mb,
         last_vram_saved_at,
+        last_ram_saved_mb,
         stale_game_mode_recovery,
         vram_used_mb: gpu.vram_used_mb,
         vram_total_mb: gpu.vram_total_mb,
@@ -454,6 +575,15 @@ pub fn get_system_status_sync() -> SystemStatus {
         monitor_count: read_monitor_count(),
         vulkan_device_lost_detected: detect_recent_vk_device_lost(),
         has_pacman: has_pacman_installed(),
+        game_mode_scope,
+        backend_mode,
+        waywallen_installed: is_waywallen_installed(),
+        has_flatpak: has_flatpak_installed(),
+        plasma_ram_mb,
+        waywallen_ram_mb,
+        sys_ram_used_mb,
+        sys_ram_total_mb,
+        high_plasma_ram_detected,
     }
 }
 
@@ -501,6 +631,7 @@ pub fn generate_diagnostics_sync() -> String {
          - **Session:** {}\n\
          - **Locale:** {}\n\
          - **GPU / VRAM:** {} ({} monitor(s))\n\
+         - **System / Shell RAM:** {} (plasmashell: {}, waywallen: {})\n\
          - **KDE Plugin:** {}\n\
          - **Local Repo:** {}\n\
          - **LC_NUMERIC=C Fix:** {}\n\
@@ -511,7 +642,8 @@ pub fn generate_diagnostics_sync() -> String {
          - **Wallpaper Preset:** FPS={}, MSAA={}\n\
          - **Last Measured VRAM Saved:** {}\n\
          - **Recent VK_ERROR_DEVICE_LOST (current boot):** {}\n\
-         - **Game Mode:** {} (Active: {}, Shortcut: {})\n",
+         - **Backend Mode:** {} (Waywallen detected: {})\n\
+         - **Game Mode:** {} (Scope: {}, Active: {}, Shortcut: {})\n",
         status.app_version,
         distro,
         kernel,
@@ -520,6 +652,18 @@ pub fn generate_diagnostics_sync() -> String {
         locale,
         gpu_line,
         status.monitor_count,
+        match (status.sys_ram_used_mb, status.sys_ram_total_mb) {
+            (Some(u), Some(t)) => format!("{} MB / {} MB", u, t),
+            _ => "N/A".to_string(),
+        },
+        status
+            .plasma_ram_mb
+            .map(|m| format!("{} MB", m))
+            .unwrap_or_else(|| "N/A".to_string()),
+        status
+            .waywallen_ram_mb
+            .map(|m| format!("{} MB", m))
+            .unwrap_or_else(|| "not running".to_string()),
         plugin_line,
         status.local_commit.as_deref().unwrap_or("Not cloned"),
         if status.lc_numeric_active { "Enabled" } else { "Disabled" },
@@ -539,7 +683,10 @@ pub fn generate_diagnostics_sync() -> String {
         },
         status.last_vram_saved_mb.map(|m| format!("{} MB", m)).unwrap_or_else(|| "N/A".to_string()),
         if status.vulkan_device_lost_detected { "Yes" } else { "No" },
+        status.backend_mode,
+        if status.waywallen_installed { "Yes" } else { "No" },
         if status.game_mode_installed { "Installed" } else { "Not installed" },
+        status.game_mode_scope,
         match status.game_mode_active {
             Some(true) => "Yes",
             Some(false) => "No",

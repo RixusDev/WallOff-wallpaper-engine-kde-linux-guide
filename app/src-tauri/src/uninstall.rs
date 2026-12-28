@@ -1,4 +1,5 @@
 use crate::common::{home_dir, repo_dir, restart_plasmashell, run_cmd, ActionResult, WE_PLUGIN_ID};
+use crate::status::is_waywallen_installed;
 use std::fs;
 
 pub fn uninstall_repository_sync() -> ActionResult {
@@ -36,6 +37,16 @@ pub fn uninstall_plugin_sync() -> ActionResult {
         Ok(out) => {
             let _ = fs::remove_dir_all(home_dir().join(".cache/wescene-renderer"));
             let _ = restart_plasmashell();
+            if is_waywallen_installed() {
+                let cfg_dir = home_dir().join(".config/we-kde-helper");
+                let _ = fs::create_dir_all(&cfg_dir);
+                let _ = fs::write(cfg_dir.join("backend-mode.txt"), "hybrid\n");
+                return ActionResult::ok(
+                    "Plugin KDE Nativo removido! Motor alternado automaticamente para Modo Misto (seu Waywallen continua funcionando normalmente).",
+                    "Native KDE plugin uninstalled! Backend automatically switched to Hybrid Mode (your Waywallen continues working normally).",
+                    out,
+                );
+            }
             ActionResult::ok(
                 "Plugin KDE desinstalado e Plasma reiniciado!",
                 "KDE plugin uninstalled and Plasma restarted!",
@@ -111,12 +122,48 @@ pub fn uninstall_game_mode_sync() -> ActionResult {
     )
 }
 
+pub fn uninstall_waywallen_sync() -> ActionResult {
+    let user_res = run_cmd(
+        "flatpak",
+        &["uninstall", "-y", "--user", "org.waywallen.waywallen"],
+    );
+    let final_res = match user_res {
+        Ok(out) => Ok(out),
+        Err(_) => run_cmd("flatpak", &["uninstall", "-y", "org.waywallen.waywallen"]),
+    };
+    let cfg_file = home_dir().join(".config/we-kde-helper/backend-mode.txt");
+    let _ = fs::write(cfg_file, "kde\n");
+
+    match final_res {
+        Ok(out) => ActionResult::ok(
+            "Waywallen (Flatpak) removido e motor restaurado para KDE Nativo!",
+            "Waywallen (Flatpak) removed and backend restored to Native KDE!",
+            out,
+        ),
+        Err(e) => ActionResult::err(
+            "Não foi possível remover o Waywallen via Flatpak (se instalou via AppImage, remova o arquivo manualmente).",
+            "Could not uninstall Waywallen via Flatpak (if installed as AppImage, remove the file manually).",
+            e,
+        ),
+    }
+}
+
 pub fn uninstall_all_safe_sync() -> ActionResult {
     let home = home_dir();
     let mut logs: Vec<String> = Vec::new();
 
     let gm = uninstall_game_mode_sync();
     logs.push(format!("[Game Mode] {}", gm.message));
+
+    if is_waywallen_installed() {
+        let ww = uninstall_waywallen_sync();
+        logs.push(format!("[Waywallen] {}", ww.message));
+    }
+
+    if crate::status::get_installed_plugin_version().is_some() {
+        let pl = uninstall_plugin_sync();
+        logs.push(format!("[KDE Plugin] {}", pl.message));
+    }
 
     let _ = run_cmd("systemctl", &["--user", "disable", "--now", "we-kde-autogame.service"]);
     for p in [
@@ -162,6 +209,7 @@ pub fn uninstall_all_safe_sync() -> ActionResult {
         home.join(".local/share/icons/hicolor/256x256/apps/we-kde-helper.png"),
         home.join(".local/share/pixmaps/we-kde-helper.png"),
         home.join(".local/bin/we-kde-helper"),
+        home.join(".local/bin/we-kde-helper.bak"),
     ] {
         if p.exists() {
             let _ = fs::remove_file(&p);

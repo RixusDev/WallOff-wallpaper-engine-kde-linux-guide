@@ -3,7 +3,9 @@ use crate::common::{
     is_newer_version, parse_sha256_for_asset, repo_dir, restart_plasmashell, run_cmd, ActionResult,
     APP_VERSION, PLUGIN_REPO, REPO_NAME, REPO_OWNER, REPO_URL, REPO_WEB_URL, WE_PLUGIN_ID,
 };
-use crate::status::{get_installed_plugin_version, get_local_commit, has_pacman_installed};
+use crate::status::{
+    get_installed_plugin_version, get_local_commit, has_pacman_installed, is_waywallen_installed,
+};
 use serde::Serialize;
 use std::env;
 use std::fs;
@@ -25,6 +27,7 @@ pub struct UpdateStatus {
     pub installed_plugin_version: Option<String>,
     pub latest_plugin_tag: Option<String>,
     pub plugin_update_available: bool,
+    pub waywallen_update_available: bool,
     pub error: Option<String>,
 }
 
@@ -108,6 +111,39 @@ pub fn check_updates_sync() -> UpdateStatus {
         _ => false,
     };
 
+    let waywallen_update_available = if is_waywallen_installed() {
+        let user_upd = run_cmd(
+            "flatpak",
+            &[
+                "remote-ls",
+                "--user",
+                "--updates",
+                "--app",
+                "--columns=application",
+            ],
+        )
+        .map(|s| s.lines().any(|l| l.trim() == "org.waywallen.waywallen"))
+        .unwrap_or(false);
+        let sys_upd = if user_upd {
+            false
+        } else {
+            run_cmd(
+                "flatpak",
+                &[
+                    "remote-ls",
+                    "--updates",
+                    "--app",
+                    "--columns=application",
+                ],
+            )
+            .map(|s| s.lines().any(|l| l.trim() == "org.waywallen.waywallen"))
+            .unwrap_or(false)
+        };
+        user_upd || sys_upd
+    } else {
+        false
+    };
+
     UpdateStatus {
         app_version: APP_VERSION.to_string(),
         latest_app_tag,
@@ -123,6 +159,7 @@ pub fn check_updates_sync() -> UpdateStatus {
         installed_plugin_version,
         latest_plugin_tag,
         plugin_update_available,
+        waywallen_update_available,
         error: if errors.is_empty() {
             None
         } else {
@@ -421,4 +458,27 @@ pub fn install_or_update_plugin_sync() -> ActionResult {
     };
     let _ = fs::remove_file(tmp_pkg);
     res
+}
+
+pub fn update_waywallen_sync() -> ActionResult {
+    let user_res = run_cmd(
+        "flatpak",
+        &["update", "-y", "--user", "org.waywallen.waywallen"],
+    );
+    let final_res = match user_res {
+        Ok(out) => Ok(out),
+        Err(_) => run_cmd("flatpak", &["update", "-y", "org.waywallen.waywallen"]),
+    };
+    match final_res {
+        Ok(out) => ActionResult::ok(
+            "Waywallen (Flatpak) atualizado com sucesso!",
+            "Waywallen (Flatpak) updated successfully!",
+            out,
+        ),
+        Err(e) => ActionResult::err(
+            "Falha ao atualizar o Waywallen via Flatpak.",
+            "Failed to update Waywallen via Flatpak.",
+            e,
+        ),
+    }
 }

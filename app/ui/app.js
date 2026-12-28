@@ -43,7 +43,9 @@ function t(key) {
 
 function actionMsg(res) {
   if (!res) return "";
-  return lang === "pt" ? res.message : (res.message_en || res.message);
+  if (lang === "pt") return res.message;
+  if (lang === "es") return res.message_es || res.message_en || res.message;
+  return res.message_en || res.message;
 }
 
 /* Tab Switching */
@@ -125,6 +127,16 @@ function renderBenchVisual(res) {
   document.getElementById("bench-val-before").textContent = fmtMbWithGb(res.before_mb);
   document.getElementById("bench-val-after").textContent = fmtMbWithGb(res.after_mb);
 
+  const ramChip = document.getElementById("bench-ram-chip");
+  if (ramChip) {
+    if (res.ram_saved_mb && res.ram_saved_mb >= 5) {
+      ramChip.textContent = `+ ${res.ram_saved_mb} MB RAM ${unitWord}`;
+      ramChip.classList.remove("hidden");
+    } else {
+      ramChip.classList.add("hidden");
+    }
+  }
+
   const maxVal = Math.max(res.before_mb, res.after_mb, 1);
   const afterPct = Math.round((res.after_mb / maxVal) * 100);
   const freedPct = Math.max(0, 100 - afterPct);
@@ -166,6 +178,7 @@ function getPendingUpdatesList() {
   const items = [];
   if (lastUpdates.repo_update_available) items.push("repo");
   if (lastUpdates.plugin_update_available) items.push("plugin");
+  if (lastUpdates.waywallen_update_available) items.push("waywallen");
   if (lastUpdates.app_update_available) items.push("app");
   return items;
 }
@@ -301,7 +314,13 @@ function applySmartUI() {
     badgeUpd.textContent = String(pending.length);
     homeUpdAlert.classList.remove("hidden");
     const names = pending.map((k) =>
-      k === "repo" ? t("act_repo_title") : k === "plugin" ? t("card_plugin") : t("card_app")
+      k === "repo"
+        ? t("act_repo_title")
+        : k === "plugin"
+          ? t("card_plugin")
+          : k === "waywallen"
+            ? t("act_waywallen_upd_title")
+            : t("card_app")
     );
     document.getElementById("home-updates-detail").textContent = names.join(" • ");
   } else {
@@ -408,6 +427,31 @@ function applySmartUI() {
     notesBox.classList.add("hidden");
   }
 
+  // Optional Waywallen (Flatpak) Updates row — visible ONLY when Waywallen is installed
+  const rowUpdWw = document.getElementById("row-upd-waywallen");
+  const stWw = document.getElementById("st-badge-waywallen");
+  const btnUpdWw = document.getElementById("btn-sync-waywallen");
+  const wwInstalledNow = Boolean(lastStatus && lastStatus.waywallen_installed);
+  const wwNeedsUpdate = Boolean(lastUpdates && lastUpdates.waywallen_update_available);
+  if (rowUpdWw) {
+    rowUpdWw.classList.toggle("hidden", !wwInstalledNow);
+    if (wwInstalledNow) {
+      if (wwNeedsUpdate) {
+        stWw.className = "status-pill avail";
+        stWw.textContent = t("update_avail");
+        btnUpdWw.disabled = false;
+        btnUpdWw.className = "btn btn-primary";
+        btnUpdWw.textContent = t("btn_update_waywallen");
+      } else {
+        stWw.className = "status-pill ok";
+        stWw.textContent = t("up_to_date");
+        btnUpdWw.disabled = true;
+        btnUpdWw.className = "btn btn-uptodate";
+        btnUpdWw.textContent = t("app_uptodate_btn");
+      }
+    }
+  }
+
   // Gamer Switches
   const setSwitch = (swId, lblId, val, disabled = false) => {
     const sw = document.getElementById(swId);
@@ -426,6 +470,126 @@ function applySmartUI() {
   setSwitch("switch-gp", "lbl-switch-gp", gpActive, false);
   setSwitch("switch-tray", "lbl-switch-tray", trayActive, false);
   setSwitch("switch-autocheck", "lbl-switch-autocheck", autoCheckEnabled, false);
+
+  // Monitor Scope (dynamic: hidden on 1 monitor, adapts labels for 2 vs 3+ monitors)
+  const monCount = (lastStatus && lastStatus.monitor_count) || 1;
+  const rowScope = document.getElementById("row-gm-scope");
+  const gmScope = (lastStatus && lastStatus.game_mode_scope) || "all";
+  const btnScopeAll = document.getElementById("btn-scope-all");
+  const btnScopePrim = document.getElementById("btn-scope-primary");
+  if (rowScope) {
+    rowScope.classList.toggle("hidden", monCount <= 1);
+  }
+  if (btnScopeAll && btnScopePrim) {
+    btnScopeAll.textContent = monCount >= 2 ? `${t("scope_all")} (${monCount})` : t("scope_all");
+    btnScopePrim.textContent = monCount >= 3 ? t("scope_primary_multi") : t("scope_primary");
+    btnScopeAll.classList.toggle("active", gmScope !== "primary");
+    btnScopePrim.classList.toggle("active", gmScope === "primary");
+  }
+
+  // Visual Quick Preset Cards active highlight
+  const curFps = lastStatus && lastStatus.wallpaper_fps;
+  const curMsaaOff = lastStatus && lastStatus.wallpaper_msaa_off === true;
+  const isEcoActive = curFps !== null && curFps !== undefined && curFps <= 15 && curMsaaOff;
+  const isGamerActive = curFps === 30 && curMsaaOff;
+  const btnEco = document.getElementById("btn-ultra-eco");
+  const btnGamerBal = document.getElementById("btn-gamer-balanced");
+  const badgeEco = document.getElementById("badge-eco-active");
+  const badgeGamer = document.getElementById("badge-gamer-active");
+  if (btnEco && badgeEco) {
+    btnEco.classList.toggle("active", isEcoActive);
+    badgeEco.classList.toggle("hidden", !isEcoActive);
+  }
+  if (btnGamerBal && badgeGamer) {
+    btnGamerBal.classList.toggle("active", isGamerActive);
+    badgeGamer.classList.toggle("hidden", !isGamerActive);
+  }
+
+  // Backend Mode (3 visual cards: KDE Nativo | Modo Misto | Waywallen) & Waywallen install/uninstall visibility
+  const backendMode = (lastStatus && lastStatus.backend_mode) || "kde";
+  const waywallenFound = Boolean(lastStatus && lastStatus.waywallen_installed);
+  const hasFlatpak = !lastStatus || lastStatus.has_flatpak !== false;
+  const btnBkKde = document.getElementById("btn-backend-kde");
+  const btnBkHyb = document.getElementById("btn-backend-hybrid");
+  const btnBkWw = document.getElementById("btn-backend-waywallen");
+  const badgeBkKde = document.getElementById("badge-bk-kde");
+  const badgeBkHyb = document.getElementById("badge-bk-hybrid");
+  const badgeBkWw = document.getElementById("badge-bk-waywallen");
+  const badgeWw = document.getElementById("badge-waywallen");
+  const wwNote = document.getElementById("waywallen-note");
+  const btnInstWw = document.getElementById("btn-install-waywallen");
+  const cardUnWw = document.getElementById("card-un-waywallen");
+  const unOptGrid = document.getElementById("uninstall-optional-grid");
+  const gamerBkBar = document.getElementById("gamer-backend-bar");
+  const gamerBkTitle = document.getElementById("gamer-backend-title");
+  const badgeGpKde = document.getElementById("badge-gp-kde-only");
+  const badgePresetKde = document.getElementById("badge-preset-kde-only");
+  if (btnBkKde && btnBkHyb && btnBkWw) {
+    btnBkKde.classList.toggle("active", backendMode === "kde");
+    btnBkHyb.classList.toggle("active", backendMode === "hybrid");
+    btnBkWw.classList.toggle("active", backendMode === "waywallen");
+    if (badgeBkKde) badgeBkKde.classList.toggle("hidden", backendMode !== "kde");
+    if (badgeBkHyb) badgeBkHyb.classList.toggle("hidden", backendMode !== "hybrid");
+    if (badgeBkWw) badgeBkWw.classList.toggle("hidden", backendMode !== "waywallen");
+    btnBkKde.disabled = !pluginInstalled;
+    btnBkHyb.disabled = !waywallenFound;
+    const lockKde = document.getElementById("lock-bk-kde");
+    const lockHyb = document.getElementById("lock-bk-hybrid");
+    if (lockKde) lockKde.classList.toggle("hidden", pluginInstalled);
+    if (lockHyb) lockHyb.classList.toggle("hidden", waywallenFound);
+    const activeLabel =
+      backendMode === "hybrid"
+        ? t("backend_hybrid")
+        : backendMode === "waywallen"
+          ? t("backend_waywallen")
+          : t("backend_kde");
+    if (badgeWw) {
+      badgeWw.className = `status-pill ${backendMode !== "kde" && !waywallenFound ? "avail" : "ok"}`;
+      badgeWw.textContent = activeLabel;
+    }
+    if (wwNote) {
+      wwNote.classList.toggle("hidden", waywallenFound || backendMode === "kde");
+    }
+    if (btnInstWw) {
+      btnInstWw.textContent = hasFlatpak ? t("btn_install_waywallen") : t("btn_download_waywallen");
+    }
+    if (cardUnWw) {
+      cardUnWw.classList.toggle("hidden", !waywallenFound);
+    }
+    if (unOptGrid) {
+      unOptGrid.classList.toggle("grid-2x2", waywallenFound);
+    }
+    if (gamerBkBar && gamerBkTitle) {
+      gamerBkBar.classList.toggle("hidden", !pluginInstalled && !waywallenFound);
+      gamerBkTitle.textContent = `🔌 ${t("act_backend_title")}: ${activeLabel}`;
+    }
+    if (badgeGpKde) badgeGpKde.classList.toggle("hidden", backendMode === "kde");
+    if (badgePresetKde) badgePresetKde.classList.toggle("hidden", backendMode === "kde");
+
+    // Home hardware-based Backend recommendation banner (simple amber notice)
+    const bkRecBanner = document.getElementById("banner-backend-rec");
+    const bkRecTitle = document.getElementById("backend-rec-title");
+    const bkRecDesc = document.getElementById("backend-rec-desc");
+    if (bkRecBanner && bkRecTitle && bkRecDesc) {
+      const gpuVendorRaw = (lastStatus && lastStatus.gpu_vendor) || "";
+      const isNvidia = gpuVendorRaw.toUpperCase().includes("NVIDIA");
+      const vkCrash = Boolean(lastStatus && lastStatus.vulkan_device_lost_detected);
+      const recMode = isNvidia || vkCrash ? "hybrid" : "kde";
+      const showRec = Boolean(lastStatus) && backendMode !== recMode;
+      bkRecBanner.classList.toggle("hidden", !showRec);
+      if (showRec) {
+        const gpuLabel = gpuVendorRaw || (isNvidia ? "NVIDIA" : "AMD/Intel");
+        const recLabel = recMode === "hybrid" ? t("backend_hybrid") : t("backend_kde");
+        bkRecTitle.textContent = t("home_bk_rec_title")
+          .replace("{gpu}", gpuLabel)
+          .replace("{rec}", recLabel);
+        const descTpl = recMode === "hybrid" ? t("home_bk_rec_desc_hybrid") : t("home_bk_rec_desc_kde");
+        bkRecDesc.textContent = descTpl
+          .replace("{cur}", activeLabel)
+          .replace("{gpu}", gpuLabel);
+      }
+    }
+  }
 
   // VRAM Benchmark button lock + clear reason notice
   const btnBench = document.getElementById("btn-vram-bench");
@@ -562,6 +726,29 @@ async function refreshStatus() {
       document.getElementById("vram-bar-fill").style.width = "0%";
     }
 
+    // Live System & Shell RAM Monitor (/proc/meminfo + VmRSS of plasmashell / waywallen)
+    const valRam = document.getElementById("val-ram");
+    const subRam = document.getElementById("sub-ram");
+    const fillRam = document.getElementById("ram-bar-fill");
+    if (valRam && subRam && fillRam) {
+      const parts = [];
+      if (st.plasma_ram_mb !== null && st.plasma_ram_mb !== undefined) {
+        parts.push(`Plasma: ${st.plasma_ram_mb} MB`);
+      }
+      if (st.waywallen_ram_mb !== null && st.waywallen_ram_mb !== undefined) {
+        parts.push(`Waywallen: ${st.waywallen_ram_mb} MB`);
+      }
+      valRam.textContent = parts.length > 0 ? parts.join(" • ") : "N/A";
+      if (st.sys_ram_used_mb !== null && st.sys_ram_total_mb !== null && st.sys_ram_total_mb > 0) {
+        const pctRam = Math.min(100, Math.round((st.sys_ram_used_mb / st.sys_ram_total_mb) * 100));
+        subRam.textContent = `${fmtGb(st.sys_ram_used_mb, 1)} / ${fmtGb(st.sys_ram_total_mb, 0)} (${pctRam}%)`;
+        fillRam.style.width = `${pctRam}%`;
+      } else {
+        subRam.textContent = "";
+        fillRam.style.width = "0%";
+      }
+    }
+
     // Unified ON=green / OFF=neutral pills (both Home and Gamer)
     const setPill = (id, on, text) => {
       const el = document.getElementById(id);
@@ -593,35 +780,44 @@ async function refreshStatus() {
     // Alerts
     document.getElementById("banner-recovery").classList.toggle("hidden", !st.stale_game_mode_recovery);
     document.getElementById("banner-vk-crash").classList.toggle("hidden", !st.vulkan_device_lost_detected || gmOn);
+    const highRamBanner = document.getElementById("banner-high-ram");
+    if (highRamBanner) {
+      highRamBanner.classList.toggle("hidden", !st.high_plasma_ram_detected);
+      if (st.high_plasma_ram_detected && st.plasma_ram_mb) {
+        document.getElementById("high-ram-title").textContent = `${t("high_ram_title")} (${st.plasma_ram_mb} MB)`;
+      }
+    }
     document.getElementById("banner-kconfig").classList.toggle("hidden", !st.kconfig_update_warning);
     if (st.kconfig_update_warning) {
       document.getElementById("kconfig-warn-detail").textContent =
         `${t("kconfig_warn_desc")} (${st.kconfig_update_warning})`;
     }
 
-    // Home last saved VRAM chip (green only when Game Mode is active; neutral history label when OFF)
+    // Home last saved VRAM + RAM chip (green only when Game Mode is active; neutral history label when OFF)
     const heroSaved = document.getElementById("hero-saved-chip");
-    if (st.last_vram_saved_mb) {
+    if (st.last_vram_saved_mb || st.last_ram_saved_mb) {
       heroSaved.classList.remove("hidden");
       heroSaved.classList.toggle("active", gmOn);
+      const parts = [];
+      if (st.last_vram_saved_mb) parts.push(`~${st.last_vram_saved_mb} MB VRAM`);
+      if (st.last_ram_saved_mb && st.last_ram_saved_mb >= 5) parts.push(`~${st.last_ram_saved_mb} MB RAM`);
+      const summary = parts.join(" + ");
       if (gmOn) {
         heroSaved.textContent =
           lang === "pt"
-            ? `Economizando ~${st.last_vram_saved_mb} MB`
+            ? `Economizando ${summary}`
             : lang === "es"
-              ? `Ahorrando ~${st.last_vram_saved_mb} MB`
-              : `Saving ~${st.last_vram_saved_mb} MB`;
+              ? `Ahorrando ${summary}`
+              : `Saving ${summary}`;
       } else {
         heroSaved.textContent =
           lang === "pt"
-            ? `Último teste: ~${st.last_vram_saved_mb} MB`
+            ? `Último teste: ${summary}`
             : lang === "es"
-              ? `Última prueba: ~${st.last_vram_saved_mb} MB`
-              : `Last test: ~${st.last_vram_saved_mb} MB`;
+              ? `Última prueba: ${summary}`
+              : `Last test: ${summary}`;
       }
-      heroSaved.title = st.last_vram_saved_at
-        ? `${st.last_vram_saved_mb} MB (${st.last_vram_saved_at})`
-        : `${st.last_vram_saved_mb} MB`;
+      heroSaved.title = st.last_vram_saved_at ? `${summary} (${st.last_vram_saved_at})` : summary;
     } else {
       heroSaved.classList.add("hidden");
     }
@@ -704,9 +900,16 @@ async function runAction(cmdName, label, args = undefined) {
     setBusy(false);
     await refreshStatus();
     if (
-      ["update_repository", "uninstall_repository", "update_app", "install_or_update_plugin", "uninstall_plugin"].includes(
-        cmdName
-      )
+      [
+        "update_repository",
+        "uninstall_repository",
+        "update_app",
+        "install_or_update_plugin",
+        "uninstall_plugin",
+        "install_waywallen",
+        "update_waywallen",
+        "uninstall_waywallen",
+      ].includes(cmdName)
     ) {
       await refreshUpdates(true);
     }
@@ -731,6 +934,11 @@ async function runUpdateAllSafe() {
       const r2 = await invoke("install_or_update_plugin");
       appendLog(`${r2.ok ? "✓" : "✗"} ${actionMsg(r2)}`, !r2.ok);
       if (!r2.ok) throw new Error(actionMsg(r2));
+    }
+    if (pending.includes("waywallen")) {
+      const rw = await invoke("update_waywallen");
+      appendLog(`${rw.ok ? "✓" : "✗"} ${actionMsg(rw)}`, !rw.ok);
+      if (!rw.ok) throw new Error(actionMsg(rw));
     }
     if (pending.includes("app")) {
       const r3 = await invoke("update_app");
@@ -782,6 +990,153 @@ document.getElementById("btn-restore-gm").addEventListener("click", () =>
 document.getElementById("btn-vk-safe-mode").addEventListener("click", () =>
   runAction("enable_safe_mode", t("btn_vk_safe_mode"))
 );
+document.getElementById("btn-high-ram-restart").addEventListener("click", () =>
+  runAction("clear_cache_and_restart", t("btn_clear_cache"))
+);
+
+/* On-demand Current Wallpaper Diagnostics */
+function renderWallpaperDiagnostics(res) {
+  const details = document.getElementById("maint-diag-details");
+  const wpsEl = document.getElementById("diag-active-wps");
+  const listEl = document.getElementById("diag-results-list");
+  if (!listEl) return;
+
+  const wps = (res.active_wallpapers || []).join(", ") || "—";
+  if (wpsEl) {
+    wpsEl.textContent = `${t("diag_active_prefix")}: ${wps}`;
+    wpsEl.classList.remove("hidden");
+  }
+  listEl.innerHTML = "";
+
+  const issues = res.issues || [];
+  if (issues.length === 0) {
+    const okDiv = document.createElement("div");
+    okDiv.className = "diag-item ok";
+    okDiv.textContent = t("diag_ok_msg");
+    listEl.appendChild(okDiv);
+  } else {
+    issues.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = `diag-item ${item.severity || "info"}`;
+      const left = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = lang === "pt" ? item.title_pt : lang === "es" ? item.title_es : item.title_en;
+      const desc = document.createElement("span");
+      desc.textContent = lang === "pt" ? item.desc_pt : lang === "es" ? item.desc_es : item.desc_en;
+      left.appendChild(title);
+      left.appendChild(desc);
+      row.appendChild(left);
+
+      if (item.action_id) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          item.action_id === "safe_mode"
+            ? "btn btn-danger btn-xs"
+            : item.action_id === "restart_plasma"
+              ? "btn btn-warn btn-xs"
+              : "btn btn-primary btn-xs";
+        if (item.action_id === "safe_mode") {
+          btn.textContent = t("btn_vk_safe_mode");
+          btn.addEventListener("click", () => runAction("enable_safe_mode", t("btn_vk_safe_mode")));
+        } else if (item.action_id === "restart_plasma") {
+          btn.textContent = t("btn_clear_cache");
+          btn.addEventListener("click", () => runAction("clear_cache_and_restart", t("btn_clear_cache")));
+        } else if (item.action_id === "apply_lc_numeric") {
+          btn.textContent = t("btn_apply_fix");
+          btn.addEventListener("click", () => runAction("apply_lc_numeric_fix", t("btn_apply_fix")));
+        }
+        row.appendChild(btn);
+      }
+      listEl.appendChild(row);
+    });
+  }
+  if (details) details.open = true;
+}
+
+async function runWallpaperDiagnostics() {
+  setBusy(true);
+  try {
+    const res = await invoke("diagnose_current_wallpaper");
+    renderWallpaperDiagnostics(res);
+    const count = (res.issues || []).length;
+    showToast(
+      count === 0
+        ? t("diag_ok_msg")
+        : `🔍 ${count} ${lang === "en" ? "item(s) found" : lang === "es" ? "hallazgo(s)" : "item(ns) encontrado(s)"}`
+    );
+  } catch (err) {
+    appendLog(`✗ ${err}`, true);
+    showToast(`✗ ${err}`, true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+document.getElementById("btn-diagnose-wp").addEventListener("click", runWallpaperDiagnostics);
+document.getElementById("btn-home-goto-diag").addEventListener("click", async () => {
+  switchTab("maintenance");
+  const details = document.getElementById("maint-diag-details");
+  if (details) {
+    details.open = true;
+    details.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  await runWallpaperDiagnostics();
+});
+
+document.getElementById("btn-scope-all").addEventListener("click", () =>
+  runAction("set_game_mode_scope", t("act_gm_scope_title"), { scope: "all" })
+);
+document.getElementById("btn-scope-primary").addEventListener("click", () =>
+  runAction("set_game_mode_scope", t("act_gm_scope_title"), { scope: "primary" })
+);
+document.getElementById("btn-backend-kde").addEventListener("click", () =>
+  runAction("set_backend_mode", t("act_backend_title"), { mode: "kde" })
+);
+document.getElementById("btn-backend-hybrid").addEventListener("click", () =>
+  runAction("set_backend_mode", t("act_backend_title"), { mode: "hybrid" })
+);
+document.getElementById("btn-backend-waywallen").addEventListener("click", () =>
+  runAction("set_backend_mode", t("act_backend_title"), { mode: "waywallen" })
+);
+function openBackendSettings() {
+  switchTab("maintenance");
+  const row = document.getElementById("row-backend-mode");
+  if (row) {
+    const details = row.closest("details");
+    if (details) details.open = true;
+    row.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+document.getElementById("btn-gamer-goto-backend").addEventListener("click", openBackendSettings);
+document.getElementById("btn-home-goto-backend").addEventListener("click", openBackendSettings);
+document.getElementById("btn-install-waywallen").addEventListener("click", () => {
+  if (lastStatus && lastStatus.has_flatpak === false) {
+    invoke("open_url", { url: "https://github.com/waywallen/waywallen/releases" });
+  } else {
+    runAction("install_waywallen", t("btn_install_waywallen"));
+  }
+});
+document.getElementById("btn-uninstall-waywallen").addEventListener("click", () =>
+  runAction("uninstall_waywallen", t("un_waywallen_title"))
+);
+document.getElementById("btn-open-waywallen").addEventListener("click", () =>
+  invoke("open_url", { url: "https://github.com/waywallen/waywallen" })
+);
+document.getElementById("btn-ultra-eco").addEventListener("click", () => {
+  selectedFps = 15;
+  document.getElementById("slider-fps").value = "15";
+  document.getElementById("val-fps-slider").textContent = "15 FPS";
+  document.getElementById("chk-msaa-off").checked = true;
+  runAction("apply_gamer_preset", t("preset_eco_title"), { fps: 15, msaaOff: true });
+});
+document.getElementById("btn-gamer-balanced").addEventListener("click", () => {
+  selectedFps = 30;
+  document.getElementById("slider-fps").value = "30";
+  document.getElementById("val-fps-slider").textContent = "30 FPS";
+  document.getElementById("chk-msaa-off").checked = true;
+  runAction("apply_gamer_preset", t("preset_gamer_title"), { fps: 30, msaaOff: true });
+});
 
 document.getElementById("btn-update-all").addEventListener("click", runUpdateAllSafe);
 document.getElementById("btn-sync-repo").addEventListener("click", () =>
@@ -841,6 +1196,9 @@ document.getElementById("btn-install-plugin").addEventListener("click", () => {
     runAction("install_or_update_plugin", t("act_plugin_title"));
   }
 });
+document.getElementById("btn-sync-waywallen").addEventListener("click", () =>
+  runAction("update_waywallen", t("btn_update_waywallen"))
+);
 
 document.getElementById("switch-auto-gm").addEventListener("click", () =>
   runAction("set_auto_game_mode", t("act_auto_gm_title"), {
@@ -1036,12 +1394,16 @@ document.getElementById("btn-copy-bench").addEventListener("click", async () => 
   const gpuTxt = lastStatus && lastStatus.gpu_vendor ? lastStatus.gpu_vendor : "GPU";
   const totalGb = lastBench.total_mb ? ` (${(lastBench.total_mb / 1024).toFixed(0)} GB)` : "";
   const pctTxt = lastBench.pct_of_total_gpu !== null ? ` (${lastBench.pct_of_total_gpu}% of total VRAM)` : "";
+  const ramLine =
+    lastBench.ram_saved_mb && lastBench.ram_saved_mb >= 5
+      ? `\n- Shell RAM freed: ${lastBench.ram_saved_mb} MB`
+      : "";
   const text =
     `WallOff — VRAM Savings Benchmark (median of 3 readings)\n` +
     `- GPU: ${gpuTxt}${totalGb}\n` +
     `- With Wallpaper Engine: ${lastBench.before_mb} MB\n` +
     `- In Game Mode: ${lastBench.after_mb} MB\n` +
-    `- Freed: ${lastBench.saved_mb} MB${pctTxt}`;
+    `- Freed: ${lastBench.saved_mb} MB${pctTxt}${ramLine}`;
   try {
     await navigator.clipboard.writeText(text);
     btn.textContent = t("btn_bench_copied");

@@ -109,6 +109,22 @@
         <button id="btn-vk-safe-mode" class="btn btn-danger btn-sm" type="button" data-i18n="btn_vk_safe_mode">Modo Seguro (Imagem Estática)</button>
       </div>
 
+      <div id="banner-high-ram" class="alert-bar alert-warn hidden">
+        <div>
+          <strong id="high-ram-title" data-i18n="high_ram_title">⚠️ Uso elevado de RAM no plasmashell</strong>
+          <span data-i18n="high_ram_desc">O Plasma acumulou bastante RAM com wallpapers animados. Reinicie o Plasma para devolver a memória.</span>
+        </div>
+        <button id="btn-high-ram-restart" class="btn btn-warn btn-sm" type="button" data-i18n="btn_clear_cache">Limpar e Reiniciar</button>
+      </div>
+
+      <div id="banner-backend-rec" class="alert-bar alert-warn hidden">
+        <div>
+          <strong id="backend-rec-title"></strong>
+          <span id="backend-rec-desc"></span>
+        </div>
+        <button id="btn-home-goto-backend" class="btn btn-warn btn-sm" type="button" data-i18n="btn_gamer_goto_backend">Configurar Motor →</button>
+      </div>
+
       <div id="home-updates-alert" class="alert-bar alert-info hidden">
         <div>
           <strong id="home-updates-title" data-i18n="home_updates_avail">Há atualizações disponíveis</strong>
@@ -134,7 +150,7 @@
         </div>
       </section>
 
-      <!-- Live GPU / VRAM Monitor -->
+      <!-- Live GPU / VRAM & RAM Monitor -->
       <section class="panel vram-panel">
         <div class="vram-header">
           <div class="vram-title-wrap">
@@ -148,6 +164,22 @@
         </div>
         <div class="vram-bar-track">
           <div id="vram-bar-fill" class="vram-bar-fill" style="width: 0%;"></div>
+        </div>
+
+        <div class="ram-monitor-wrap">
+          <div class="vram-header">
+            <div class="vram-title-wrap">
+              <span class="ram-dot"></span>
+              <span class="ram-title" data-i18n="card_ram_label">RAM (Sistema &amp; Shell)</span>
+            </div>
+            <div class="vram-stats">
+              <span id="val-ram" class="ram-main">...</span>
+              <span id="sub-ram" class="vram-sub">...</span>
+            </div>
+          </div>
+          <div class="vram-bar-track ram-bar-track">
+            <div id="ram-bar-fill" class="ram-bar-fill" style="width: 0%;"></div>
+          </div>
         </div>
       </section>
 
@@ -173,7 +205,7 @@
       <section class="grid-summary">
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_app">Aplicativo</span>
-          <strong id="val-app">v1.5.0</strong>
+          <strong id="val-app">v1.6.0</strong>
         </div>
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_plugin">Plugin KDE</span>
@@ -183,6 +215,15 @@
           <span class="summary-lbl" data-i18n="card_repo">Guia e scripts</span>
           <strong id="val-repo">...</strong>
         </div>
+      </section>
+
+      <!-- Friendly Troubleshooting Shortcut to Diagnostics -->
+      <section class="panel home-diag-bar">
+        <div>
+          <strong data-i18n="home_diag_title">🔍 Wallpaper piscando, branco ou sem áudio?</strong>
+          <span data-i18n="home_diag_desc">Verifique automaticamente problemas de shader, efeito pulse, PipeWire e Vulkan.</span>
+        </div>
+        <button id="btn-home-goto-diag" class="btn btn-secondary btn-sm" type="button" data-i18n="btn_home_goto_diag">Verificar aqui →</button>
       </section>
     </main>
 
@@ -263,6 +304,18 @@
             </div>
           </div>
 
+          <!-- Game Mode Monitor Scope (hidden automatically on single-monitor setups) -->
+          <div id="row-gm-scope" class="action-item toggle-row">
+            <div>
+              <h3 data-i18n="act_gm_scope_title">Monitores no Modo Jogo</h3>
+              <p id="desc-gm-scope" data-i18n="act_gm_scope_desc">Escolha desligar todos os monitores (máxima VRAM) ou manter o 2º monitor animado enquanto joga.</p>
+            </div>
+            <div class="seg-control" role="group">
+              <button id="btn-scope-all" class="seg-btn active" type="button" data-i18n="scope_all">Todos</button>
+              <button id="btn-scope-primary" class="seg-btn" type="button" data-i18n="scope_primary">Manter 2º monitor</button>
+            </div>
+          </div>
+
           <!-- Battery Mode -->
           <div class="action-item toggle-row">
             <div>
@@ -283,6 +336,7 @@
               <h3>
                 <span data-i18n="act_gp_title">Pausa Global em Tela Cheia</span>
                 <span class="tag-note" data-i18n="tag_reloads_plasma">Recarrega Plasma</span>
+                <span id="badge-gp-kde-only" class="tag-note hidden" data-i18n="tag_kde_only">Somente KDE Nativo</span>
               </h3>
               <p data-i18n="act_gp_desc">Pausa todos os monitores quando qualquer janela maximiza ou entra em tela cheia.</p>
             </div>
@@ -296,36 +350,57 @@
 
           <!-- Gamer Optimization Preset -->
           <div class="action-item toggle-row-stacked preset-row">
-            <div class="toggle-row-main">
-              <div class="preset-main">
-                <h3>
-                  <span data-i18n="act_preset_title">Perfil de Otimização (FPS &amp; MSAA)</span>
-                  <span class="tag-note" data-i18n="tag_reloads_plasma">Recarrega Plasma</span>
-                </h3>
-                <p data-i18n="act_preset_desc">Em GPUs de 8 GB, 30 FPS + MSAA desligado reduz carga sem perder fluidez.</p>
-                <div class="fps-slider-wrap">
-                  <span class="fps-slider-lbl">FPS</span>
-                  <input id="slider-fps" class="fps-slider" type="range" min="5" max="60" step="1" value="30" list="fps-ticks" />
-                  <datalist id="fps-ticks">
-                    <option value="10"></option>
-                    <option value="15"></option>
-                    <option value="25"></option>
-                    <option value="30"></option>
-                    <option value="45"></option>
-                    <option value="60"></option>
-                  </datalist>
-                  <span id="val-fps-slider" class="fps-slider-val">30 FPS</span>
-                </div>
-                <p class="fps-scale-hint" data-i18n="fps_scale_hint">Baixo: 10 • Médio: 15 • Alto: 25 • Ultra: 30</p>
-                <div class="preset-controls">
-                  <label class="msaa-check">
-                    <input id="chk-msaa-off" type="checkbox" checked />
-                    <span data-i18n="lbl_msaa_off">MSAA Desligado</span>
-                  </label>
-                </div>
+            <div class="preset-main" style="width: 100%;">
+              <h3>
+                <span data-i18n="act_preset_title">Perfil de Otimização (FPS &amp; MSAA)</span>
+                <span class="tag-note" data-i18n="tag_reloads_plasma">Recarrega Plasma</span>
+                <span id="badge-preset-kde-only" class="tag-note hidden" data-i18n="tag_kde_only">Somente KDE Nativo</span>
+              </h3>
+              <p data-i18n="act_preset_desc">Em GPUs de 8 GB, 30 FPS + MSAA desligado reduz carga sem perder fluidez.</p>
+
+              <!-- Visual Quick Preset Cards (100% width) -->
+              <div class="preset-cards-grid">
+                <button id="btn-ultra-eco" class="preset-card preset-eco" type="button">
+                  <div class="preset-card-top">
+                    <span class="preset-card-title" data-i18n="preset_eco_title">⚡ Ultra Econômico</span>
+                    <span id="badge-eco-active" class="preset-active-pill hidden" data-i18n="preset_active_badge">Ativo ✓</span>
+                  </div>
+                  <div class="preset-card-meta">15 FPS • MSAA Off</div>
+                  <div class="preset-meter"><span class="preset-meter-fill eco" style="width: 28%;"></span></div>
+                  <span class="preset-card-sub" data-i18n="preset_eco_sub">Menor uso de VRAM e GPU</span>
+                </button>
+
+                <button id="btn-gamer-balanced" class="preset-card preset-gamer" type="button">
+                  <div class="preset-card-top">
+                    <span class="preset-card-title" data-i18n="preset_gamer_title">🎮 Gamer Equilibrado</span>
+                    <span id="badge-gamer-active" class="preset-active-pill hidden" data-i18n="preset_active_badge">Ativo ✓</span>
+                  </div>
+                  <div class="preset-card-meta">30 FPS • MSAA Off</div>
+                  <div class="preset-meter"><span class="preset-meter-fill gamer" style="width: 55%;"></span></div>
+                  <span class="preset-card-sub" data-i18n="preset_gamer_sub">Fluidez + economia em 8 GB</span>
+                </button>
               </div>
-              <div class="btn-group">
-                <button id="btn-apply-preset" class="btn btn-primary" type="button" data-i18n="btn_apply_preset">Aplicar</button>
+
+              <div class="fps-slider-wrap">
+                <span class="fps-slider-lbl">FPS</span>
+                <input id="slider-fps" class="fps-slider" type="range" min="5" max="60" step="1" value="30" list="fps-ticks" />
+                <datalist id="fps-ticks">
+                  <option value="10"></option>
+                  <option value="15"></option>
+                  <option value="25"></option>
+                  <option value="30"></option>
+                  <option value="45"></option>
+                  <option value="60"></option>
+                </datalist>
+                <span id="val-fps-slider" class="fps-slider-val">30 FPS</span>
+                <button id="btn-apply-preset" class="btn btn-primary btn-sm" type="button" data-i18n="btn_apply_preset">Aplicar</button>
+              </div>
+              <p class="fps-scale-hint" data-i18n="fps_scale_hint">Baixo: 10 • Médio: 15 • Alto: 25 • Ultra: 30</p>
+              <div class="preset-controls">
+                <label class="msaa-check">
+                  <input id="chk-msaa-off" type="checkbox" checked />
+                  <span data-i18n="lbl_msaa_off">MSAA Desligado</span>
+                </label>
               </div>
             </div>
 
@@ -397,6 +472,7 @@
           <div class="bench-hero">
             <div id="bench-hero-value" class="bench-hero-num">—</div>
             <div id="bench-hero-sub" class="bench-hero-sub"></div>
+            <div id="bench-ram-chip" class="bench-ram-chip hidden"></div>
             <p class="bench-context" data-i18n="bench_context">É o espaço de VRAM que volta para o jogo quando o Modo Jogo liga.</p>
           </div>
 
@@ -439,6 +515,15 @@
         </div>
         </div>
       </details>
+
+      <!-- Shortcut to Wallpaper Backend Engine in Maintenance -->
+      <section id="gamer-backend-bar" class="panel home-diag-bar">
+        <div>
+          <strong id="gamer-backend-title" data-i18n="gamer_backend_title">🔌 Motor de Wallpaper (KDE Nativo / Modo Misto / Waywallen)</strong>
+          <span data-i18n="gamer_backend_desc">Troque para Modo Misto para rodar Waywallen isolado do Plasma usando o Modo Jogo do WallOff.</span>
+        </div>
+        <button id="btn-gamer-goto-backend" class="btn btn-secondary btn-sm" type="button" data-i18n="btn_gamer_goto_backend">Configurar Motor →</button>
+      </section>
     </main>
 
     <!-- ========================================================= -->
@@ -513,6 +598,19 @@
               </div>
             </details>
           </div>
+
+          <div id="row-upd-waywallen" class="action-item hidden">
+            <div>
+              <h3>
+                <span data-i18n="act_waywallen_upd_title">Waywallen (Flatpak)</span>
+                <span id="st-badge-waywallen" class="status-pill">...</span>
+              </h3>
+              <p data-i18n="act_waywallen_upd_desc">Atualiza o motor opcional Waywallen via Flathub (visível apenas quando instalado).</p>
+            </div>
+            <div class="btn-group">
+              <button id="btn-sync-waywallen" class="btn btn-uptodate" type="button" disabled data-i18n="app_uptodate_btn">Atualizado ✓</button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -584,6 +682,57 @@
             </div>
           </div>
 
+          <div id="row-backend-mode" class="action-item toggle-row-stacked">
+            <div>
+              <h3>
+                <span data-i18n="act_backend_title">Motor de Wallpaper (Backend)</span>
+                <span id="badge-waywallen" class="status-pill">KDE Nativo</span>
+              </h3>
+              <p data-i18n="act_backend_subtitle">Escolha o motor que melhor combina com a sua placa de vídeo (créditos ao projeto Waywallen para os modos isolados).</p>
+            </div>
+
+            <div class="backend-cards-grid">
+              <button id="btn-backend-kde" class="preset-card preset-gamer" type="button">
+                <div class="preset-card-top">
+                  <span class="preset-card-title" data-i18n="backend_kde_card_title">🖥️ KDE Nativo</span>
+                  <span id="badge-bk-kde" class="preset-active-pill hidden" data-i18n="preset_active_badge">Ativo ✓</span>
+                </div>
+                <span class="backend-rec-tag" data-i18n="backend_kde_rec">Recomendado p/ AMD / Integrado</span>
+                <span class="preset-card-sub" data-i18n="backend_kde_desc">Tudo direto nas opções do Plasma + Modo Jogo zerando a VRAM.</span>
+                <span id="lock-bk-kde" class="backend-lock-hint hidden" data-i18n="lock_requires_kde">🔒 Requer Plugin KDE (aba Atualizações)</span>
+              </button>
+
+              <button id="btn-backend-hybrid" class="preset-card preset-eco" type="button">
+                <div class="preset-card-top">
+                  <span class="preset-card-title" data-i18n="backend_hybrid_card_title">⚡ Modo Misto</span>
+                  <span id="badge-bk-hybrid" class="preset-active-pill hidden" data-i18n="preset_active_badge">Ativo ✓</span>
+                </div>
+                <span class="backend-rec-tag" data-i18n="backend_hybrid_rec">Recomendado p/ NVIDIA / Estabilidade</span>
+                <span class="preset-card-sub" data-i18n="backend_hybrid_desc">Waywallen isolado (não derruba o Plasma) + Modo Jogo do WallOff.</span>
+                <span id="lock-bk-hybrid" class="backend-lock-hint hidden" data-i18n="lock_requires_waywallen">🔒 Requer Waywallen (clique em Só Waywallen p/ instalar)</span>
+              </button>
+
+              <button id="btn-backend-waywallen" class="preset-card preset-ww" type="button">
+                <div class="preset-card-top">
+                  <span class="preset-card-title" data-i18n="backend_ww_card_title">🌊 Só Waywallen</span>
+                  <span id="badge-bk-waywallen" class="preset-active-pill hidden" data-i18n="preset_active_badge">Ativo ✓</span>
+                </div>
+                <span class="backend-rec-tag" data-i18n="backend_ww_rec">Gerenciamento independente</span>
+                <span class="preset-card-sub" data-i18n="backend_ww_desc">Waywallen controla pausa e telas; WallOff instala, atualiza e monitora VRAM.</span>
+              </button>
+            </div>
+            <div id="waywallen-note" class="alert-bar alert-warn hidden" style="margin-top: 4px;">
+              <div>
+                <strong data-i18n="waywallen_warn_title">⚠️ Waywallen não instalado neste PC</strong>
+                <span data-i18n="waywallen_not_found">Instale o Waywallen via Flatpak direto por aqui (créditos ao projeto Waywallen) para usar o modo isolado do Plasma.</span>
+              </div>
+              <div class="btn-group">
+                <button id="btn-install-waywallen" class="btn btn-accent btn-sm" type="button" data-i18n="btn_install_waywallen">Instalar Waywallen</button>
+                <button id="btn-open-waywallen" class="btn btn-ghost btn-xs" type="button">GitHub ↗</button>
+              </div>
+            </div>
+          </div>
+
           <div class="action-item">
             <div>
               <h3>
@@ -610,6 +759,28 @@
             <div id="cleanup-feedback" class="cleanup-feedback hidden"></div>
           </div>
         </div>
+        </div>
+      </details>
+
+      <!-- Prominent Wallpaper Diagnostics Panel in Maintenance -->
+      <details id="maint-diag-details" class="panel diag-panel panel-collapsible" open>
+        <summary class="panel-summary">
+          <div class="panel-summary-title">
+            <span class="panel-chevron" aria-hidden="true">▸</span>
+            <div>
+              <h2 data-i18n="diag_panel_title">🔍 Diagnóstico do Wallpaper Atual</h2>
+              <p class="panel-sub" data-i18n="diag_panel_sub">Detecta barras piscando (pulse), shaders brancos (glslang), áudio parado no PipeWire, erros Vulkan e LC_NUMERIC.</p>
+            </div>
+          </div>
+          <div class="btn-group" onclick="event.stopPropagation();">
+            <button id="btn-diagnose-wp" class="btn btn-primary btn-sm" type="button" data-i18n="btn_diagnose_now">🔍 Analisar Agora</button>
+          </div>
+        </summary>
+        <div class="panel-body">
+          <p id="diag-active-wps" class="panel-sub hidden" style="margin-bottom: 8px;"></p>
+          <div id="diag-results-list" class="diag-list">
+            <div class="diag-empty" data-i18n="diag_empty_hint">Clique em "Analisar Agora" para inspecionar os wallpapers ativos e logs do Plasma (somente leitura).</div>
+          </div>
         </div>
       </details>
 
@@ -674,7 +845,7 @@
         <div class="panel-body">
 
         <div class="uninstall-group-label" data-i18n="un_group_optional">Itens opcionais</div>
-        <div class="uninstall-grid">
+        <div id="uninstall-optional-grid" class="uninstall-grid">
           <div class="uninstall-card">
             <div>
               <h4>
@@ -706,6 +877,17 @@
               <p data-i18n="un_gm_desc">Remove o script e o atalho global no KDE.</p>
             </div>
             <button id="btn-uninstall-gm" class="btn btn-danger-ghost btn-sm" type="button" data-i18n="btn_remove">Remover</button>
+          </div>
+
+          <div id="card-un-waywallen" class="uninstall-card hidden">
+            <div>
+              <h4>
+                <span data-i18n="un_waywallen_title">Waywallen (Flatpak)</span>
+                <span class="tag-optional" data-i18n="tag_optional">Opcional</span>
+              </h4>
+              <p data-i18n="un_waywallen_desc">Remove o Waywallen via Flatpak e volta o motor para KDE Nativo.</p>
+            </div>
+            <button id="btn-uninstall-waywallen" class="btn btn-danger-ghost btn-sm" type="button" data-i18n="btn_remove">Remover</button>
           </div>
         </div>
 

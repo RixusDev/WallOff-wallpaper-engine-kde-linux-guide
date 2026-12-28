@@ -25,16 +25,133 @@ pub struct ActionResult {
     pub ok: bool,
     pub message: String,
     pub message_en: String,
+    pub message_es: String,
     pub output: String,
     pub needs_restart: bool,
 }
 
+/// Translates backend English action/status messages into clean neutral Spanish
+/// so Spanish users receive 100% localized feedback in toasts, modals, and logs.
+pub fn translate_en_to_es(en: &str) -> String {
+    match en {
+        "Global fullscreen pause enabled and Plasma reloaded! Any maximized/fullscreen window now pauses all monitors." =>
+            "¡Pausa global activada y Plasma recargado! Cualquier ventana maximizada o en pantalla completa ahora pausa todos los monitores.".to_string(),
+        "Global fullscreen pause disabled and Plasma reloaded! Each monitor now pauses independently." =>
+            "¡Pausa global desactivada y Plasma recargado! Cada monitor ahora se pausa de forma independiente.".to_string(),
+        "Failed to change global pause setting via qdbus6." =>
+            "Error al cambiar la pausa global vía qdbus6.".to_string(),
+        "LC_NUMERIC=C fix applied and Plasma restarted!" =>
+            "¡Fix LC_NUMERIC=C aplicado y Plasma reiniciado!".to_string(),
+        "LC_NUMERIC=C fix removed and Plasma restarted!" =>
+            "¡Fix LC_NUMERIC=C eliminado y Plasma reiniciado!".to_string(),
+        "Game Mode installed with Ctrl+Shift+' shortcut!" =>
+            "¡Modo Juego instalado con el atajo Ctrl+Shift+'!".to_string(),
+        "Game Mode toggled!" => "¡Modo Juego alternado!".to_string(),
+        "Failed to toggle Game Mode." => "Error al alternar el Modo Juego.".to_string(),
+        "Auto Game Mode enabled! The background service will toggle automatically when games start/exit (manual control locked)." =>
+            "¡Modo Juego Automático activado! El servicio alternará automáticamente al abrir o cerrar juegos (control manual bloqueado).".to_string(),
+        "Auto Game Mode disabled! Manual control is now unlocked." =>
+            "¡Modo Juego Automático desactivado! Control manual desbloqueado.".to_string(),
+        "Auto Game Mode is already disabled." =>
+            "El Modo Juego Automático ya está desactivado.".to_string(),
+        "Wallpapers restored successfully!" => "¡Fondos restaurados con éxito!".to_string(),
+        "Failed to restore wallpapers." => "Error al restaurar los fondos.".to_string(),
+        "Safe Mode enabled! Your monitors were switched to a static image. Switch to another scene or a Video wallpaper before re-enabling." =>
+            "¡Modo Seguro activado! Tus monitores cambiaron a imagen estática. Prueba otra escena o un fondo de Vídeo antes de reactivarlo.".to_string(),
+        "Battery Mode enabled! When unplugged, wallpapers will switch to static automatically." =>
+            "¡Modo Batería activado! Sin cargador, los fondos cambiarán a imagen estática automáticamente.".to_string(),
+        "Battery Mode disabled." => "Modo Batería desactivado.".to_string(),
+        "Minimize to tray enabled! Closing the window hides it to the system tray." =>
+            "¡Minimizar a la bandeja activado! Al cerrar la ventana, queda en segundo plano.".to_string(),
+        "Minimize to tray disabled. Closing the window fully exits the app (0 MB RAM)." =>
+            "Minimizar a la bandeja desactivado. Al cerrar la ventana, la app se cierra por completo (0 MB RAM).".to_string(),
+        "Shader cache cleared and plasmashell restarted!" =>
+            "¡Caché de shaders limpiada y plasmashell reiniciado!".to_string(),
+        "No cache files to clean (already clean)." =>
+            "No hay archivos de caché para limpiar (ya está limpio).".to_string(),
+        "No safe temporary files to remove right now." =>
+            "No hay archivos temporales seguros para eliminar ahora.".to_string(),
+        "Cache and temporary files are already clean!" =>
+            "¡La caché y los archivos temporales ya están limpios!".to_string(),
+        "Repository updated successfully!" => "¡Repositorio actualizado con éxito!".to_string(),
+        "KDE plugin installed/updated and Plasma restarted!" =>
+            "¡Plugin KDE instalado/actualizado y Plasma reiniciado!".to_string(),
+        "Game Mode set to disable only the primary monitor (keeps 2nd monitor animated)!" =>
+            "¡Modo Juego configurado para apagar solo el monitor principal (mantiene el 2.º monitor animado)!".to_string(),
+        "Game Mode set to disable all monitors (maximum VRAM freed)!" =>
+            "¡Modo Juego configurado para apagar todos los monitores (máxima VRAM liberada)!".to_string(),
+        "Backend switched to Waywallen (isolated from Plasma). Credits to the Waywallen project." =>
+            "Motor cambiado a Waywallen (aislado de Plasma). Créditos al proyecto Waywallen.".to_string(),
+        "Hybrid Mode enabled! Waywallen runs isolated from Plasma and WallOff Game Mode stops/starts Waywallen showing your static KDE image." =>
+            "¡Modo Mixto activado! Waywallen funciona aislado de Plasma y el Modo Juego de WallOff detiene/reanuda Waywallen mostrando tu imagen estática de KDE.".to_string(),
+        "Backend switched to Native KDE (CaptSilver)." =>
+            "Motor cambiado a KDE Nativo (CaptSilver).".to_string(),
+        "Waywallen installed successfully via Flatpak! (Credits: Waywallen project)" =>
+            "¡Waywallen instalado con éxito vía Flatpak! (Créditos: proyecto Waywallen)".to_string(),
+        "Waywallen (Flatpak) updated successfully!" =>
+            "¡Waywallen (Flatpak) actualizado con éxito!".to_string(),
+        "Waywallen (Flatpak) removed and backend restored to Native KDE!" =>
+            "¡Waywallen (Flatpak) eliminado y motor restaurado a KDE Nativo!".to_string(),
+        "Native KDE plugin uninstalled! Backend automatically switched to Hybrid Mode (your Waywallen continues working normally)." =>
+            "¡Plugin KDE Nativo desinstalado! Motor cambiado automáticamente a Modo Mixto (tu Waywallen sigue funcionando normalmente).".to_string(),
+        "KDE plugin uninstalled and Plasma restarted!" =>
+            "¡Plugin KDE desinstalado y Plasma reiniciado!".to_string(),
+        "Failed to update Waywallen via Flatpak." =>
+            "Error al actualizar Waywallen vía Flatpak.".to_string(),
+        "Failed to install Waywallen via Flatpak." =>
+            "Error al instalar Waywallen vía Flatpak.".to_string(),
+        "Game Mode and global shortcut removed successfully!" =>
+            "¡Modo Juego y atajo global eliminados con éxito!".to_string(),
+        "Recent Auto Game Mode service logs:" =>
+            "Registros recientes del servicio Modo Juego Automático:".to_string(),
+        "No recent logs for we-kde-autogame.service." =>
+            "No hay registros recientes de we-kde-autogame.service.".to_string(),
+        "Link opened in browser." => "Enlace abierto en el navegador.".to_string(),
+        _ => {
+            // Translate dynamic formatted backend messages cleanly
+            let mut s = en.to_string();
+            let replacements = [
+                ("App updated to ", "Aplicación actualizada a "),
+                ("(SHA-256 verified)! Close and reopen to use the new version.", "(SHA-256 verificado)! Cierra y vuelve a abrir para usar la nueva versión."),
+                ("Game Mode shortcut updated to ", "¡Atajo del Modo Juego actualizado a "),
+                ("Invalid shortcut: ", "Atajo no válido: "),
+                ("Gamer optimization applied (", "Optimización Gamer aplicada ("),
+                (") and synced to KDE Wallpaper Settings!", ") y sincronizada en las preferencias de KDE!"),
+                ("MSAA=Off", "MSAA=Desactivado"),
+                ("MSAA=On", "MSAA=Activado"),
+                ("Auto Game Mode settings saved (delay: ", "Preferencias del Modo Automático guardadas (retraso: "),
+                ("exceptions: ", "excepciones: "),
+                ("extra processes: ", "procesos extra: "),
+                ("Cache safely cleared! ", "¡Caché limpiada con seguridad! "),
+                ("Temporary files safely cleared! ", "¡Archivos temporales limpiados con seguridad! "),
+                ("Cache and temporary files safely cleared! ", "¡Caché y archivos temporales limpiados con seguridad! "),
+                ("Gamer tab cache & test temporary data cleared (", "Caché y datos temporales de la pestaña Gamer limpiados ("),
+                (" freed (", " liberados ("),
+                (" freed, ", " liberados, "),
+                (" items + benchmark history cleared).", " elementos + historial de pruebas borrado)."),
+                (" items).", " elementos)."),
+                (" files).", " archivos)."),
+                ("Failed to ", "Error al "),
+            ];
+            for (from, to) in replacements {
+                if s.contains(from) {
+                    s = s.replace(from, to);
+                }
+            }
+            s
+        }
+    }
+}
+
 impl ActionResult {
     pub fn ok(msg_pt: impl Into<String>, msg_en: impl Into<String>, output: impl Into<String>) -> Self {
+        let en = msg_en.into();
+        let es = translate_en_to_es(&en);
         Self {
             ok: true,
             message: msg_pt.into(),
-            message_en: msg_en.into(),
+            message_en: en,
+            message_es: es,
             output: output.into(),
             needs_restart: false,
         }
@@ -45,20 +162,26 @@ impl ActionResult {
         msg_en: impl Into<String>,
         output: impl Into<String>,
     ) -> Self {
+        let en = msg_en.into();
+        let es = translate_en_to_es(&en);
         Self {
             ok: true,
             message: msg_pt.into(),
-            message_en: msg_en.into(),
+            message_en: en,
+            message_es: es,
             output: output.into(),
             needs_restart: true,
         }
     }
 
     pub fn err(msg_pt: impl Into<String>, msg_en: impl Into<String>, output: impl Into<String>) -> Self {
+        let en = msg_en.into();
+        let es = translate_en_to_es(&en);
         Self {
             ok: false,
             message: msg_pt.into(),
-            message_en: msg_en.into(),
+            message_en: en,
+            message_es: es,
             output: output.into(),
             needs_restart: false,
         }
@@ -520,5 +643,7 @@ mod tests {
             build_sha256sums_url("RixusDev", "wallpaper-engine-kde-linux-guide", "v1.5.0"),
             "https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases/download/v1.5.0/SHA256SUMS.txt"
         );
+        assert!(translate_en_to_es("Game Mode toggled!").contains("Modo Juego"));
+        assert!(translate_en_to_es("Cache safely cleared! 12 MB freed (3 items).").contains("liberados"));
     }
 }

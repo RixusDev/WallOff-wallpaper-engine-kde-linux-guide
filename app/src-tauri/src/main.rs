@@ -3,6 +3,7 @@
 mod actions;
 mod common;
 mod desktop;
+mod diagnostics;
 mod status;
 mod uninstall;
 mod update;
@@ -63,6 +64,11 @@ async fn update_app() -> ActionResult {
 #[tauri::command]
 async fn install_or_update_plugin() -> ActionResult {
     spawn_action(update::install_or_update_plugin_sync).await
+}
+
+#[tauri::command]
+async fn update_waywallen() -> ActionResult {
+    spawn_action(update::update_waywallen_sync).await
 }
 
 #[tauri::command]
@@ -199,6 +205,33 @@ async fn open_url(url: String) -> ActionResult {
 }
 
 #[tauri::command]
+async fn diagnose_current_wallpaper() -> Result<diagnostics::WallpaperDiagnosticsResult, String> {
+    tauri::async_runtime::spawn_blocking(diagnostics::diagnose_current_wallpaper_sync)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn set_game_mode_scope(scope: String) -> ActionResult {
+    spawn_action(move || actions::set_game_mode_scope_sync(scope)).await
+}
+
+#[tauri::command]
+async fn set_backend_mode(mode: String) -> ActionResult {
+    spawn_action(move || actions::set_backend_mode_sync(mode)).await
+}
+
+#[tauri::command]
+async fn install_waywallen() -> ActionResult {
+    spawn_action(actions::install_waywallen_sync).await
+}
+
+#[tauri::command]
+async fn uninstall_waywallen() -> ActionResult {
+    spawn_action(uninstall::uninstall_waywallen_sync).await
+}
+
+#[tauri::command]
 fn restart_app(app: tauri::AppHandle) -> Result<(), String> {
     let target = std::env::var("APPIMAGE")
         .ok()
@@ -216,11 +249,17 @@ fn main() {
     desktop::ensure_desktop_shortcut();
     tauri::Builder::default()
         .setup(|app| {
-            let show_item = MenuItemBuilder::with_id("show", "Abrir / Open").build(app)?;
-            let toggle_gm =
-                MenuItemBuilder::with_id("toggle_gm", "Alternar Modo Jogo / Toggle Game Mode")
-                    .build(app)?;
-            let quit_item = MenuItemBuilder::with_id("quit", "Sair / Quit").build(app)?;
+            let sys_lang = std::env::var("LANG").unwrap_or_default().to_ascii_lowercase();
+            let (lbl_show, lbl_toggle, lbl_quit) = if sys_lang.starts_with("pt") {
+                ("Abrir WallOff", "Alternar Modo Jogo", "Sair")
+            } else if sys_lang.starts_with("es") {
+                ("Abrir WallOff", "Alternar Modo Juego", "Salir")
+            } else {
+                ("Open WallOff", "Toggle Game Mode", "Quit")
+            };
+            let show_item = MenuItemBuilder::with_id("show", lbl_show).build(app)?;
+            let toggle_gm = MenuItemBuilder::with_id("toggle_gm", lbl_toggle).build(app)?;
+            let quit_item = MenuItemBuilder::with_id("quit", lbl_quit).build(app)?;
 
             let menu = MenuBuilder::new(app)
                 .items(&[&show_item, &toggle_gm, &quit_item])
@@ -286,6 +325,7 @@ fn main() {
             update_repository,
             update_app,
             install_or_update_plugin,
+            update_waywallen,
             uninstall_plugin,
             uninstall_repository,
             apply_lc_numeric_fix,
@@ -311,6 +351,11 @@ fn main() {
             clear_gamer_cache,
             uninstall_all_safe,
             open_url,
+            diagnose_current_wallpaper,
+            set_game_mode_scope,
+            set_backend_mode,
+            install_waywallen,
+            uninstall_waywallen,
             restart_app,
         ])
         .run(tauri::generate_context!())

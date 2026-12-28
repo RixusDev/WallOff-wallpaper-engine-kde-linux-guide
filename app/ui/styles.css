@@ -121,9 +121,9 @@ body {
   border-radius: 12px;
   padding: 5px;
   position: sticky;
-  top: 8px;
+  top: 0;
   z-index: 30;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 -14px 0 var(--bg), 0 6px 20px rgba(0, 0, 0, 0.42);
 }
 
 .tab-btn {
@@ -1187,6 +1187,331 @@ body {
   white-space: pre-wrap;
   max-height: 180px;
   overflow-y: auto;
+}
+
+/* Segmented Controls (Monitor Scope & Backend Mode) */
+.seg-control {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.seg-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.seg-btn:hover {
+  color: var(--text);
+}
+
+.seg-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--primary);
+  border-color: rgba(56, 189, 248, 0.48);
+}
+
+/* Wallpaper Diagnostics Panel */
+.diag-panel {
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.diag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.diag-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.diag-item.danger {
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.diag-item.warn {
+  border-color: rgba(251, 191, 36, 0.48);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.diag-item.ok {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.08);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.diag-item strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.diag-item span {
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.diag-empty {
+  padding: 12px;
+  border-radius: 9px;
+  border: 1px dashed var(--border);
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Home Troubleshooting Shortcut Bar */
+.home-diag-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+.home-diag-bar strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.home-diag-bar span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Visual Quick Preset Cards */
+.preset-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+
+.preset-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+}
+
+.preset-card:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.preset-card.preset-eco {
+  border-color: rgba(52, 211, 153, 0.42);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(11, 17, 27, 0.9));
+}
+
+.preset-card.preset-eco:hover:not(:disabled),
+.preset-card.preset-eco.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35);
+}
+
+.preset-card.preset-gamer {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.09), rgba(11, 17, 27, 0.9));
+}
+
+.preset-card.preset-gamer:hover:not(:disabled),
+.preset-card.preset-gamer.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+.preset-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.preset-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.preset-card.preset-eco .preset-card-title {
+  color: var(--accent);
+}
+
+.preset-card.preset-gamer .preset-card-title {
+  color: var(--primary);
+}
+
+.preset-active-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.18);
+  color: var(--accent);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.preset-card-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.preset-meter {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.preset-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.preset-meter-fill.eco {
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.preset-meter-fill.gamer {
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+}
+
+.preset-card-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.backend-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.preset-card.preset-ww {
+  border-color: rgba(167, 139, 250, 0.35);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.09), rgba(11, 17, 27, 0.9));
+}
+
+.preset-card.preset-ww .preset-card-title {
+  color: #c4b5fd;
+}
+
+.preset-card.preset-ww:hover:not(:disabled),
+.preset-card.preset-ww.active {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.35);
+}
+
+.preset-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.backend-rec-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text);
+}
+
+.backend-lock-hint {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.uninstall-grid.grid-2x2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Live RAM Monitor Row */
+.ram-monitor-wrap {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.ram-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a78bfa;
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.65);
+}
+
+.ram-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ram-main {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #c4b5fd;
+}
+
+.ram-bar-track {
+  height: 5px;
+}
+
+.ram-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b5cf6, #38bdf8);
+  transition: width 0.4s ease;
+}
+
+.bench-ram-chip {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(167, 139, 250, 0.45);
 }
 
 /* Buttons */

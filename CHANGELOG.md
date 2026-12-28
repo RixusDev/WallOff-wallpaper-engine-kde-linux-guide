@@ -2,6 +2,27 @@
 
 All notable changes to **WallOff** (formerly *Wallpaper Engine KDE Helper*) and the accompanying scripts are documented here.
 
+## [1.6.0] - 2026-12-28
+
+### Added
+- **🔍 Current Wallpaper Diagnostics (`diagnose_current_wallpaper`)**: on-demand read-only analyzer on the **Home** tab that parses active `scene.pkg` / `project.json` packages (pure Rust, zero background cost) and recent `plasma-plasmashell` logs to automatically detect:
+  - Blinking audio bars/text caused by `effects/pulse` + `AUDIOPROCESSING` (naming the exact wallpaper property to uncheck in KDE Settings).
+  - White-rectangle audio visualizer shaders (`glslang`: `'[]' : scalar integer expression required`).
+  - Lost PipeWire audio capture (`PipeWire remote error: -2 target not found`) with 1-click **Restart Plasma**.
+  - Vulkan `VK_ERROR_DEVICE_LOST` crashes with 1-click **Safe Mode (Static Image)**.
+  - Missing `LC_NUMERIC=C` fix on comma-decimal locales with 1-click **Apply Fix**.
+  - Double-renderer conflict (Waywallen running while the KDE plugin is also active, doubling VRAM usage) with 1-click switch to static image in KDE.
+- **Per-Monitor Game Mode Scope (dynamic)**: automatically hides on single-monitor PCs, adapts labels for 2 monitors (`All (2)` vs `Keep 2nd monitor`) and 3+ monitors (`All (N)` vs `Primary monitor only`).
+- **Visual Quick Preset Cards (`⚡ Ultra Eco` & `🎮 Balanced Gamer`)**: highlighted visual preset cards with load meter bars and live `Active ✓` badge right above the free `5–60 FPS` slider.
+- **3-Mode Wallpaper Backend (`Native KDE` | `Hybrid Mode` | `Waywallen`) with 1-Click Flatpak Install, Auto-Update & Uninstall**:
+  - **Hybrid Mode**: runs [Waywallen](https://github.com/waywallen/waywallen) isolated outside `plasmashell` while WallOff's Auto/Manual Game Mode stops/starts Waywallen via `waywallen-switch stop/start`, freeing VRAM and automatically revealing your KDE static `Image` wallpaper underneath.
+  - Includes visual recommendation cards with clear inline lock-reason badges (`🔒 Requires KDE Plugin` / `🔒 Requires Waywallen`), a quick **Configure Backend →** shortcut in the **Gamer** tab, amber 1-click **Install Waywallen** (Flatpak) banner when missing, automatic Flathub update detection in **Updates**, and 1-click **Waywallen (Flatpak)** / **KDE Plugin** removal in **Uninstall** (with **Uninstall Everything (Safe)** covering all components cleanly).
+- **Live System & Shell RAM Monitor + Memory-Leak Detector**:
+  - Reads `plasmashell` and `waywallen` `VmRSS` plus system RAM directly from `/proc` (zero subprocesses; works on AMD, NVIDIA, and Intel GPUs), displayed live in the **Home** monitor and included in **Copy Diagnostics**.
+  - Shows a **Home** alert banner if `plasmashell` exceeds `1.5 GB` RAM (and flags `≥ 1.2 GB` in **Wallpaper Diagnostics**) with a 1-click **Clear & Restart** button.
+  - **Game Mode** & **VRAM Savings Benchmark** also measure and display **Shell RAM freed** alongside VRAM freed in the Home chip and benchmark results.
+- **100% Trilingual Backend & System Tray (PT / EN / ES)**: added `message_es` to `ActionResult` so every toast, modal, and log action message is translated into Portuguese, English, and Spanish, and localized the KDE System Tray menu based on system locale.
+
 ## [1.5.0] - 2026-12-28
 
 ### Added

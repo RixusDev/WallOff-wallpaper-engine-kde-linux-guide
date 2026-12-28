@@ -3,7 +3,7 @@ use crate::common::{
     restart_plasmashell, run_cmd, shortcut_to_qt_keycodes, ActionResult, PLASMA_GET_DESKTOPS_JS,
     WE_PLUGIN_ID,
 };
-use crate::status::{is_game_mode_active, read_gpu_metrics};
+use crate::status::{is_game_mode_active, read_gpu_metrics, read_process_rss_mb};
 use crate::update::update_repository_sync;
 use serde::Serialize;
 use std::fs;
@@ -646,6 +646,9 @@ pub struct VramBenchmarkResult {
     pub saved_mb: u64,
     pub total_mb: Option<u64>,
     pub pct_of_total_gpu: Option<f64>,
+    pub ram_before_mb: Option<u64>,
+    pub ram_after_mb: Option<u64>,
+    pub ram_saved_mb: Option<u64>,
     pub message: String,
     pub message_en: String,
 }
@@ -689,6 +692,9 @@ pub fn run_vram_benchmark_sync() -> VramBenchmarkResult {
         saved_mb: 0,
         total_mb: None,
         pct_of_total_gpu: None,
+        ram_before_mb: None,
+        ram_after_mb: None,
+        ram_saved_mb: None,
         message: pt.to_string(),
         message_en: en.to_string(),
     };
@@ -706,6 +712,14 @@ pub fn run_vram_benchmark_sync() -> VramBenchmarkResult {
             "Disable Game Mode first so the test can measure with Wallpaper Engine active.",
         );
     }
+
+    let read_shell_ram = || -> Option<u64> {
+        let p = read_process_rss_mb("plasmashell").unwrap_or(0);
+        let w = read_process_rss_mb("waywallen").unwrap_or(0);
+        let sum = p.saturating_add(w);
+        if sum > 0 { Some(sum) } else { None }
+    };
+    let ram_before_mb = read_shell_ram();
 
     let Some((before_mb, total_mb)) = sample_vram_median(3, 200) else {
         return err(
@@ -729,6 +743,7 @@ pub fn run_vram_benchmark_sync() -> VramBenchmarkResult {
 
     thread::sleep(Duration::from_millis(1800));
     let after_sample = sample_vram_median(3, 200);
+    let ram_after_mb = read_shell_ram();
 
     // Explicitly restore wallpapers right away
     let _ = run_cmd("bash", &[&script.to_string_lossy(), "off"]);
@@ -757,6 +772,21 @@ pub fn run_vram_benchmark_sync() -> VramBenchmarkResult {
         );
     }
 
+    let ram_saved_mb = match (ram_before_mb, ram_after_mb) {
+        (Some(b), Some(a)) => Some(b.saturating_sub(a)),
+        _ => None,
+    };
+
+    if let Some(r_mb) = ram_saved_mb.filter(|&r| r >= 5) {
+        let state_dir = home_dir().join(".local/state/we-kde-helper");
+        let _ = fs::create_dir_all(&state_dir);
+        let stamp = run_cmd("date", &["+%Y-%m-%d %H:%M"]).unwrap_or_default();
+        let _ = fs::write(
+            state_dir.join("last-ram-saved.txt"),
+            format!("{}|{}\n", r_mb, stamp),
+        );
+    }
+
     VramBenchmarkResult {
         ok: true,
         before_mb,
@@ -764,13 +794,28 @@ pub fn run_vram_benchmark_sync() -> VramBenchmarkResult {
         saved_mb,
         total_mb: total,
         pct_of_total_gpu,
+        ram_before_mb,
+        ram_after_mb,
+        ram_saved_mb,
         message: format!(
-            "Teste concluído! Antes: {} MB → Modo Jogo: {} MB (Economia: {} MB).",
-            before_mb, after_mb, saved_mb
+            "Teste concluído! Antes: {} MB → Modo Jogo: {} MB (Economia: {} MB VRAM{}).",
+            before_mb,
+            after_mb,
+            saved_mb,
+            ram_saved_mb
+                .filter(|&r| r >= 5)
+                .map(|r| format!(" + {} MB RAM", r))
+                .unwrap_or_default()
         ),
         message_en: format!(
-            "Benchmark complete! Before: {} MB → Game Mode: {} MB (Saved: {} MB).",
-            before_mb, after_mb, saved_mb
+            "Benchmark complete! Before: {} MB → Game Mode: {} MB (Saved: {} MB VRAM{}).",
+            before_mb,
+            after_mb,
+            saved_mb,
+            ram_saved_mb
+                .filter(|&r| r >= 5)
+                .map(|r| format!(" + {} MB RAM", r))
+                .unwrap_or_default()
         ),
     }
 }
@@ -1134,6 +1179,147 @@ pub fn clear_gamer_cache_sync() -> ActionResult {
         ),
         details.join("\n"),
     )
+}
+
+pub fn set_game_mode_scope_sync(scope: String) -> ActionResult {
+    let clean = if scope.trim() == "primary" {
+        "primary"
+    } else {
+        "all"
+    };
+    let cfg_dir = home_dir().join(".config/we-kde-helper");
+    if let Err(e) = fs::create_dir_all(&cfg_dir) {
+        return ActionResult::err(
+            "Erro ao criar ~/.config/we-kde-helper.",
+            "Failed to create ~/.config/we-kde-helper.",
+            e.to_string(),
+        );
+    }
+    if let Err(e) = fs::write(cfg_dir.join("gamemode-scope.txt"), format!("{}\n", clean)) {
+        return ActionResult::err(
+            "Erro ao salvar modo de monitores.",
+            "Failed to save monitor scope setting.",
+            e.to_string(),
+        );
+    }
+    // Keep installed script in sync with v1.6.0 scope support
+    let gm_script = home_dir().join(".local/bin/wallpaper-game-mode.sh");
+    if gm_script.exists() {
+        let _ = fs::write(&gm_script, GAME_MODE_SCRIPT);
+        let _ = run_cmd("chmod", &["+x", &gm_script.to_string_lossy()]);
+    }
+    if clean == "primary" {
+        ActionResult::ok(
+            "Modo Jogo configurado para desligar só o monitor principal (mantém o 2º monitor animado)!",
+            "Game Mode set to disable only the primary monitor (keeps 2nd monitor animated)!",
+            "gamemode-scope=primary",
+        )
+    } else {
+        ActionResult::ok(
+            "Modo Jogo configurado para desligar todos os monitores (máxima VRAM liberada)!",
+            "Game Mode set to disable all monitors (maximum VRAM freed)!",
+            "gamemode-scope=all",
+        )
+    }
+}
+
+pub fn set_backend_mode_sync(mode: String) -> ActionResult {
+    let clean = match mode.trim() {
+        "waywallen" => "waywallen",
+        "hybrid" => "hybrid",
+        _ => "kde",
+    };
+    let cfg_dir = home_dir().join(".config/we-kde-helper");
+    if let Err(e) = fs::create_dir_all(&cfg_dir) {
+        return ActionResult::err(
+            "Erro ao criar ~/.config/we-kde-helper.",
+            "Failed to create ~/.config/we-kde-helper.",
+            e.to_string(),
+        );
+    }
+    if let Err(e) = fs::write(cfg_dir.join("backend-mode.txt"), format!("{}\n", clean)) {
+        return ActionResult::err(
+            "Erro ao salvar motor de wallpaper.",
+            "Failed to save wallpaper backend setting.",
+            e.to_string(),
+        );
+    }
+    // Keep installed wallpaper-game-mode.sh synced with hybrid waywallen-switch support
+    let gm_script = home_dir().join(".local/bin/wallpaper-game-mode.sh");
+    if gm_script.exists() {
+        let _ = fs::write(&gm_script, GAME_MODE_SCRIPT);
+        let _ = run_cmd("chmod", &["+x", &gm_script.to_string_lossy()]);
+    }
+    if clean == "hybrid" {
+        ActionResult::ok(
+            "Modo Misto ativado! Waywallen roda isolado do Plasma e o Modo Jogo do WallOff para/retoma o Waywallen exibindo sua imagem estática do KDE.",
+            "Hybrid Mode enabled! Waywallen runs isolated from Plasma and WallOff Game Mode stops/starts Waywallen showing your static KDE image.",
+            "backend-mode=hybrid",
+        )
+    } else if clean == "waywallen" {
+        ActionResult::ok(
+            "Motor alterado para Waywallen (isolado do Plasma). Créditos ao projeto Waywallen.",
+            "Backend switched to Waywallen (isolated from Plasma). Credits to the Waywallen project.",
+            "backend-mode=waywallen",
+        )
+    } else {
+        ActionResult::ok(
+            "Motor alterado para KDE Nativo (CaptSilver).",
+            "Backend switched to Native KDE (CaptSilver).",
+            "backend-mode=kde",
+        )
+    }
+}
+
+pub fn install_waywallen_sync() -> ActionResult {
+    if run_cmd("flatpak", &["--version"]).is_err() {
+        return ActionResult::err(
+            "Flatpak não está instalado neste sistema. Baixe o AppImage na página oficial do Waywallen.",
+            "Flatpak is not installed on this system. Download the AppImage from Waywallen's official GitHub page.",
+            "https://github.com/waywallen/waywallen/releases",
+        );
+    }
+    let _ = run_cmd(
+        "flatpak",
+        &[
+            "remote-add",
+            "--user",
+            "--if-not-exists",
+            "flathub",
+            "https://dl.flathub.org/repo/flathub.flatpakrepo",
+        ],
+    );
+    match run_cmd(
+        "flatpak",
+        &[
+            "install",
+            "-y",
+            "--user",
+            "flathub",
+            "org.waywallen.waywallen",
+        ],
+    ) {
+        Ok(out) => ActionResult::ok(
+            "Waywallen instalado com sucesso via Flatpak! (Créditos: projeto Waywallen)",
+            "Waywallen installed successfully via Flatpak! (Credits: Waywallen project)",
+            out,
+        ),
+        Err(first_err) => match run_cmd(
+            "flatpak",
+            &["install", "-y", "flathub", "org.waywallen.waywallen"],
+        ) {
+            Ok(out) => ActionResult::ok(
+                "Waywallen instalado com sucesso via Flatpak! (Créditos: projeto Waywallen)",
+                "Waywallen installed successfully via Flatpak! (Credits: Waywallen project)",
+                out,
+            ),
+            Err(e) => ActionResult::err(
+                "Falha ao instalar o Waywallen via Flatpak.",
+                "Failed to install Waywallen via Flatpak.",
+                format!("{}\n{}", first_err, e),
+            ),
+        },
+    }
 }
 
 pub fn open_url_sync(url: String) -> ActionResult {
