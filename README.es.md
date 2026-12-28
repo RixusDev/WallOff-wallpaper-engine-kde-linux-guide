@@ -22,10 +22,10 @@
 
 **WallOff** (anteriormente *Wallpaper Engine KDE Helper*, `app/`) es una app nativa ligera para Linux en **Tauri v2**, organizada en **4 pestañas claras** (**Inicio**, **Gamer**, **Actualizaciones**, **Mantenimiento**) y traducida a **Español, Portugués e Inglés**:
 
-- **Inicio**: estado en una frase, monitor de GPU/VRAM en vivo (AMD sysfs + fallback NVIDIA `nvidia-smi`), botón grande de Modo Jogo y última economía medida.
-- **Gamer**: **Modo Juego Automático** (`we-kde-autogame.service`, con retraso configurable y lista de excepciones), **Modo Juego Manual**, **Modo Batería**, **Pausa Global**, **Perfil FPS/MSAA** y **Prueba visual de ahorro de VRAM** con barras antes/después y botón *Copiar resultado*.
-- **Actualizaciones**: badge con número de actualizaciones pendientes, aviso de compatibilidad de `kconfig`/KDE Frameworks antes de actualizar el plugin, y botón **Actualizar Todo (Orden Seguro)**.
-- **Mantenimiento**: Fix `LC_NUMERIC=C`, grabador de atajo global, **Minimizar a la bandeja al cerrar** (opcional, desactivado por defecto = 0 MB RAM al cerrar), limpieza de caché, registro del servicio automático, botón **Copiar Diagnóstico** y **Desinstalación segura** organizada (tus fondos de Steam nunca se borran).
+- **Inicio**: estado en una frase, monitor de GPU/VRAM en vivo (AMD sysfs + fallback NVIDIA `nvidia-smi`), botón grande de **Modo Juego**, botón rápido de emergencia **Limpiar y Reiniciar**, detector automático de **`VK_ERROR_DEVICE_LOST` + Modo Seguro (1 clic)** y último ahorro medido.
+- **Gamer**: **Modo Juego Automático** (`we-kde-autogame.service`, con retraso configurable, excepciones y **procesos extra** para juegos nativos/emuladores), **Modo Juego Manual**, **Modo Batería**, **Pausa Global**, **Slider de FPS (`5–60 FPS`) + MSAA** con **alertas de riesgo según hardware** (*Aplicar Recomendado* + tabla comparativa), **Prueba visual de ahorro de VRAM** con barras antes/después, *Copiar resultado* y **Limpiar Caché/Temp Gamer**.
+- **Actualizaciones**: badge de novedades, vista previa de **Novedades**, barra de progreso, respaldo `.bak` automático, aviso con botón **Reiniciar Ahora** tras actualizar, aviso de compatibilidad de `kconfig`/KDE Frameworks, detección de distros no-Arch (guía para Fedora/Ubuntu/openSUSE) y **Actualizar Todo (Orden Seguro)**.
+- **Mantenimiento**: secciones desplegables y barra de pestañas fija, Fix `LC_NUMERIC=C`, grabador de atajo global, **Minimizar a la bandeja al cerrar** (opcional, desactivado por defecto = 0 MB RAM), interruptor para **desactivar la comprobación automática** (uso 100% sin conexión), **3 botones de limpieza segura** (Caché, Temporales, Ambos), registro del servicio automático, botón **Copiar Diagnóstico** y **Desinstalación segura** organizada (tus fondos de Steam nunca se borran).
 
 #### Capturas de pantalla (datos de ejemplo — v1.4.1)
 
@@ -71,7 +71,7 @@ Solo se listan pruebas verificadas. ¿Probaste en otra distro o GPU (especialmen
 
 ## Alternativas
 
-Este Helper está pensado para quienes quieren mantener el **plugin nativo de KDE Plasma 6 (`CaptSilver`)** dentro de las preferencias del escritorio. Si prefieres un gestor independiente fuera de `plasmashell` (o usas GNOME, Hyprland, Niri, COSMIC o Sway), echa un vistazo a **[Waywallen](https://github.com/waywallen/waywallen)** + **[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine)**.
+**WallOff** está pensado para quienes quieren mantener el **plugin nativo de KDE Plasma 6 (`CaptSilver`)** dentro de las preferencias del escritorio. Si prefieres un gestor independiente fuera de `plasmashell` (o usas GNOME, Hyprland, Niri, COSMIC o Sway), echa un vistazo a **[Waywallen](https://github.com/waywallen/waywallen)** + **[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine)**.
 
 ---
 

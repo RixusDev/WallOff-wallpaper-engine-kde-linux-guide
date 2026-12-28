@@ -24,13 +24,13 @@
 
 Este repositório inclui o **WallOff** (anteriormente *Wallpaper Engine KDE Helper*, `app/`), um aplicativo nativo leve para Linux feito em **Tauri v2 (Rust + HTML/CSS/JS)**, organizado em **4 abas claras** (**Início**, **Gamer**, **Atualizações**, **Manutenção**) em **Português, Inglês e Espanhol**:
 
-- **Aba Início:** resumo em 1 frase (*"Tudo certo"*), **Monitor de GPU / VRAM** ao vivo (AMD sysfs + fallback NVIDIA `nvidia-smi`), botão grande do **Modo Jogo**, última economia medida e primeiros passos guiados se faltar algo.
+- **Aba Início:** resumo em 1 frase (*"Tudo certo"*), **Monitor de GPU / VRAM** ao vivo (AMD sysfs + fallback NVIDIA `nvidia-smi`), botão grande do **Modo Jogo**, botão rápido de emergência **Limpar e Reiniciar**, detector automático de **`VK_ERROR_DEVICE_LOST` + Modo Seguro (1 clique)**, última economia medida e primeiros passos guiados se faltar algo.
 - **Aba Gamer:**
-  - **Modo Jogo Automático** (`we-kde-autogame.service`, `systemd --user`) com **Avançado recolhido** (atraso configurável `0s`–`30s` e lista de exceções por AppId/processo).
-  - **Modo Jogo Manual** (preserva cada monitor; travado enquanto o Automático estiver ligado), **Modo Bateria (Notebooks)**, **Pausa Global em Tela Cheia** e **Slider de FPS (`5–60 FPS` com encaixe magnético) + `MSAA Desligado`**.
-  - **Teste visual de Economia de VRAM (~3s):** usa a mediana de 3 leituras antes e depois do Modo Jogo, restaura os wallpapers mesmo em erro, mostra barras proporcionais antes/depois + número-herói (`%` da GPU total) e botão **Copiar resultado**.
-- **Aba Atualizações:** badge numérico quando houver novidade, aviso de compatibilidade do `kconfig`/KDE Frameworks antes de atualizar o plugin e botão **Atualizar Tudo (Ordem Segura)**.
-- **Aba Manutenção:** Fix `LC_NUMERIC=C`, gravador de atalho global, **Manter na Bandeja ao Fechar** (opcional, desligado por padrão = 0 MB RAM ao fechar), limpeza de cache, dicas rápidas, Log recolhido + **Log do Automático** + **Copiar Diagnóstico** e **Desinstalação segura** em 3 grupos (seus wallpapers do Steam nunca são apagados). Veja o [CHANGELOG.md](CHANGELOG.md).
+  - **Modo Jogo Automático** (`we-kde-autogame.service`, `systemd --user`) com **Avançado recolhido** (atraso configurável `0s`–`30s`, lista de exceções por AppId/processo e **processos extras** para jogos nativos Linux e emuladores como `retroarch`, `dolphin-emu`, `rpcs3`).
+  - **Modo Jogo Manual** (preserva cada monitor; travado enquanto o Automático estiver ligado), **Modo Bateria (Notebooks)**, **Pausa Global em Tela Cheia** e **Slider de FPS (`5–60 FPS` com encaixe magnético) + `MSAA Desligado`** com **alertas de risco por hardware** (baseados na VRAM e quantidade de monitores, com botão *Aplicar Recomendado* e tabela comparativa).
+  - **Teste visual de Economia de VRAM (~3s):** usa a mediana de 3 leituras antes e depois do Modo Jogo, restaura os wallpapers mesmo em erro, mostra barras proporcionais antes/depois + número-herói em MB/GB (`%` da GPU total), **Copiar resultado** e **Limpar Cache/Temp Gamer**.
+- **Aba Atualizações:** badge numérico quando houver novidade, preview de **"O que há de novo"**, barra de progresso por etapas, backup `.bak` automático, aviso com botão **Reiniciar Agora** após atualizar, aviso de compatibilidade do `kconfig`/KDE Frameworks, detecção de distros fora do Arch (guia para Fedora/Ubuntu/openSUSE) e **Atualizar Tudo (Ordem Segura)**.
+- **Aba Manutenção:** seções recolhíveis e barra de abas fixa no topo, Fix `LC_NUMERIC=C`, gravador de atalho global, **Manter na Bandeja ao Fechar** (opcional, desligado por padrão = 0 MB RAM ao fechar), opção de **desligar verificação automática** (modo 100% offline), **3 botões de limpeza segura** (Cache, Temporários, Ambos), dicas rápidas, Log recolhido + **Log do Automático** + **Copiar Diagnóstico** e **Desinstalação segura** em 3 grupos (seus wallpapers do Steam nunca são apagados). Veja o [CHANGELOG.md](CHANGELOG.md).
 
 #### Capturas de tela (dados de exemplo — v1.4.1)
 
@@ -207,7 +207,7 @@ Apenas relatos verificados entram nesta tabela. Testou em outra distro ou GPU (e
 
 ## Alternativas
 
-Este Helper é voltado para quem quer continuar usando o **plugin nativo do KDE Plasma 6 (`CaptSilver`)** integrado às configurações da área de trabalho. Se você preferir um gerenciador independente fora do `plasmashell` (ou usa GNOME, Hyprland, Niri, COSMIC ou Sway), confira o **[Waywallen](https://github.com/waywallen/waywallen)** + **[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine)**.
+O **WallOff** é voltado para quem quer continuar usando o **plugin nativo do KDE Plasma 6 (`CaptSilver`)** integrado às configurações da área de trabalho. Se você preferir um gerenciador independente fora do `plasmashell` (ou usa GNOME, Hyprland, Niri, COSMIC ou Sway), confira o **[Waywallen](https://github.com/waywallen/waywallen)** + **[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine)**.
 
 ---
 

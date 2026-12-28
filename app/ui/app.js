@@ -28,6 +28,15 @@ let selectedFps = 30;
 let autogameInputsHydrated = false;
 let appRestartPending = false;
 
+function loadAutoCheckPref() {
+  try {
+    return localStorage.getItem("we_kde_auto_check") !== "0";
+  } catch (_) {
+    return true;
+  }
+}
+let autoCheckEnabled = loadAutoCheckPref();
+
 function t(key) {
   return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
 }
@@ -141,6 +150,12 @@ function renderBenchVisual(res) {
 
 function updateFooterAutoCheck() {
   const el = document.getElementById("footer-auto-check");
+  if (!autoCheckEnabled) {
+    el.textContent = lastCheckTime
+      ? `${t("last_check_prefix")}: ${lastCheckTime} • manual`
+      : t("auto_check_off_footer");
+    return;
+  }
   el.textContent = lastCheckTime
     ? `${t("last_check_prefix")}: ${lastCheckTime} • auto 15 min`
     : "Auto-check: 15 min";
@@ -328,7 +343,15 @@ function applySmartUI() {
   const stPlugin = document.getElementById("st-badge-plugin");
   const btnPlugin = document.getElementById("btn-install-plugin");
   const btnUnPlugin = document.getElementById("btn-uninstall-plugin");
-  if (!pluginInstalled) {
+  const hasPacman = !lastStatus || lastStatus.has_pacman !== false;
+  if (!hasPacman && (!pluginInstalled || pluginNeedsUpdate)) {
+    stPlugin.className = pluginInstalled ? "status-pill avail" : "status-pill";
+    stPlugin.textContent = pluginInstalled ? (lastUpdates.latest_plugin_tag || t("update_avail")) : t("not_installed");
+    btnPlugin.disabled = false;
+    btnPlugin.className = "btn btn-secondary";
+    btnPlugin.textContent = t("btn_plugin_guide_non_arch");
+    btnUnPlugin.disabled = true;
+  } else if (!pluginInstalled) {
     stPlugin.className = "status-pill";
     stPlugin.textContent = t("not_installed");
     btnPlugin.disabled = false;
@@ -348,29 +371,41 @@ function applySmartUI() {
     btnPlugin.disabled = true;
     btnPlugin.className = "btn btn-uptodate";
     btnPlugin.textContent = t("app_uptodate_btn");
-    btnUnPlugin.disabled = false;
+    btnUnPlugin.disabled = !hasPacman;
   }
 
   const stApp = document.getElementById("st-badge-app");
   const btnApp = document.getElementById("btn-sync-app");
+  const notesBox = document.getElementById("app-release-notes-box");
+  const notesText = document.getElementById("app-release-notes-text");
   if (appRestartPending) {
     stApp.className = "status-pill ok";
     stApp.textContent = t("app_restart_pending_btn");
     btnApp.disabled = false;
     btnApp.className = "btn btn-accent";
     btnApp.textContent = t("btn_restart_now");
+    notesBox.classList.add("hidden");
   } else if (appNeedsUpdate) {
     stApp.className = "status-pill avail";
     stApp.textContent = lastUpdates.latest_app_tag || t("update_avail");
     btnApp.disabled = false;
     btnApp.className = "btn btn-accent";
     btnApp.textContent = t("btn_update_app");
+    if (lastUpdates && (lastUpdates.app_release_notes || lastUpdates.app_release_url)) {
+      notesText.textContent =
+        lastUpdates.app_release_notes ||
+        `${lastUpdates.latest_app_tag || ""} — ${lastUpdates.app_release_url || REPO_URL}`;
+      notesBox.classList.remove("hidden");
+    } else {
+      notesBox.classList.add("hidden");
+    }
   } else {
     stApp.className = "status-pill ok";
     stApp.textContent = t("up_to_date");
     btnApp.disabled = true;
     btnApp.className = "btn btn-uptodate";
     btnApp.textContent = t("app_uptodate_btn");
+    notesBox.classList.add("hidden");
   }
 
   // Gamer Switches
@@ -390,6 +425,7 @@ function applySmartUI() {
   setSwitch("switch-battery", "lbl-switch-battery", batActive, false);
   setSwitch("switch-gp", "lbl-switch-gp", gpActive, false);
   setSwitch("switch-tray", "lbl-switch-tray", trayActive, false);
+  setSwitch("switch-autocheck", "lbl-switch-autocheck", autoCheckEnabled, false);
 
   // VRAM Benchmark button lock + clear reason notice
   const btnBench = document.getElementById("btn-vram-bench");
@@ -449,14 +485,34 @@ function applyLang() {
   });
   const homeCacheBtn = document.getElementById("btn-home-clear-cache");
   if (homeCacheBtn) homeCacheBtn.title = t("act_cache_desc");
+  const inpExc = document.getElementById("inp-exceptions");
+  if (inpExc) inpExc.placeholder = t("ph_exceptions");
+  const inpInc = document.getElementById("inp-include");
+  if (inpInc) inpInc.placeholder = t("ph_include_procs");
+  const logBox = document.getElementById("log-output");
+  if (logBox && ["Pronto.", "Ready.", "Listo."].includes(logBox.textContent.trim())) {
+    logBox.textContent = t("log_ready");
+  }
   if (lastBench) renderBenchVisual(lastBench);
   applySmartUI();
+}
+
+function showToast(msg, isError = false) {
+  const container = document.getElementById("toast-container");
+  if (!container || !msg) return;
+  const el = document.createElement("div");
+  el.className = `toast${isError ? " error" : ""}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.remove();
+  }, 3200);
 }
 
 function appendLog(line, openOnError = false) {
   const box = document.getElementById("log-output");
   const stamp = new Date().toLocaleTimeString();
-  if (box.textContent === "Pronto." || box.textContent === "Ready.") {
+  if (["Pronto.", "Ready.", "Listo."].includes(box.textContent.trim())) {
     box.textContent = `[${stamp}] ${line}`;
   } else {
     box.textContent += `\n[${stamp}] ${line}`;
@@ -519,8 +575,8 @@ async function refreshStatus() {
     }
     const gmOn = st.game_mode_installed && lastKnownGmActive;
     const gmText = gmOn
-      ? (lang === "en" ? "Game Mode: ON" : "Modo Jogo: ON")
-      : (lang === "en" ? "Game Mode: OFF" : "Modo Jogo: OFF");
+      ? (lang === "en" ? "Game Mode: ON" : lang === "es" ? "Modo Juego: ON" : "Modo Jogo: ON")
+      : (lang === "en" ? "Game Mode: OFF" : lang === "es" ? "Modo Juego: OFF" : "Modo Jogo: OFF");
     const autoText = st.auto_game_mode_active ? "Auto: ON" : "Auto: OFF";
     const gpText = st.global_pause_active
       ? (lang === "en" ? "Global Pause: ON" : "Pausa Global: ON")
@@ -577,6 +633,8 @@ async function refreshStatus() {
       const delayVal = String(st.autogame_restore_delay_sec ?? 5);
       if ([...selDelay.options].some((o) => o.value === delayVal)) selDelay.value = delayVal;
       document.getElementById("inp-exceptions").value = (st.autogame_exceptions || []).join(", ");
+      const inpInc = document.getElementById("inp-include");
+      if (inpInc) inpInc.value = (st.autogame_include || []).join(", ");
       if (st.wallpaper_fps && st.wallpaper_fps >= 5 && st.wallpaper_fps <= 60) {
         selectedFps = st.wallpaper_fps;
         document.getElementById("slider-fps").value = String(selectedFps);
@@ -594,7 +652,7 @@ async function refreshStatus() {
 }
 
 async function refreshUpdates(silent = false) {
-  if (!silent) appendLog("Checking GitHub for updates...");
+  if (!silent) appendLog(t("log_checking_updates"));
   try {
     const u = await invoke("check_updates");
     lastUpdates = u;
@@ -632,13 +690,16 @@ async function runAction(cmdName, label, args = undefined) {
   let needsRestartMsg = null;
   try {
     const res = args !== undefined ? await invoke(cmdName, args) : await invoke(cmdName);
-    appendLog(`${res.ok ? "✓" : "✗"} ${actionMsg(res)}`, !res.ok);
+    const msg = actionMsg(res);
+    appendLog(`${res.ok ? "✓" : "✗"} ${msg}`, !res.ok);
+    showToast(`${res.ok ? "✓" : "✗"} ${msg}`, !res.ok);
     if (res.output) appendLog(res.output);
     if (res.ok && res.needs_restart) {
-      needsRestartMsg = actionMsg(res);
+      needsRestartMsg = msg;
     }
   } catch (err) {
     appendLog(`✗ ${err}`, true);
+    showToast(`✗ ${err}`, true);
   } finally {
     setBusy(false);
     await refreshStatus();
@@ -726,21 +787,60 @@ document.getElementById("btn-update-all").addEventListener("click", runUpdateAll
 document.getElementById("btn-sync-repo").addEventListener("click", () =>
   runAction("update_repository", t("act_repo_title"))
 );
+function setUpdateProgress(visible, label = "", pct = 0) {
+  const box = document.getElementById("update-progress");
+  const lbl = document.getElementById("update-step-label");
+  const fill = document.getElementById("update-progress-fill");
+  if (!box) return;
+  box.classList.toggle("hidden", !visible);
+  if (visible) {
+    lbl.textContent = label;
+    fill.style.width = `${pct}%`;
+  }
+}
+
+async function runAppUpdateWithProgress() {
+  const steps =
+    lang === "pt"
+      ? ["Baixando nova versão e SHA256SUMS.txt…", "Verificando SHA-256 obrigatório…", "Criando backup .bak e instalando…"]
+      : lang === "es"
+        ? ["Descargando nueva versión y SHA256SUMS.txt…", "Verificando SHA-256 obligatorio…", "Creando respaldo .bak e instalando…"]
+        : ["Downloading new release & SHA256SUMS.txt…", "Verifying mandatory SHA-256…", "Creating .bak backup & installing…"];
+  setUpdateProgress(true, steps[0], 25);
+  const t1 = setTimeout(() => setUpdateProgress(true, steps[1], 62), 1800);
+  const t2 = setTimeout(() => setUpdateProgress(true, steps[2], 88), 3800);
+  try {
+    await runAction("update_app", t("btn_update_app"));
+  } finally {
+    clearTimeout(t1);
+    clearTimeout(t2);
+    setUpdateProgress(false);
+  }
+}
+
 document.getElementById("btn-sync-app").addEventListener("click", () => {
   if (appRestartPending) {
     triggerAppRestart();
   } else {
-    runAction("update_app", t("btn_update_app"));
+    runAppUpdateWithProgress();
   }
+});
+document.getElementById("btn-open-release").addEventListener("click", () => {
+  const url = (lastUpdates && lastUpdates.app_release_url) || `${REPO_URL}/releases`;
+  invoke("open_url", { url });
 });
 document.getElementById("btn-banner-restart").addEventListener("click", triggerAppRestart);
 document.getElementById("btn-modal-restart").addEventListener("click", triggerAppRestart);
 document.getElementById("btn-modal-restart-later").addEventListener("click", () => {
   document.getElementById("restart-dialog").close();
 });
-document.getElementById("btn-install-plugin").addEventListener("click", () =>
-  runAction("install_or_update_plugin", t("act_plugin_title"))
-);
+document.getElementById("btn-install-plugin").addEventListener("click", () => {
+  if (lastStatus && lastStatus.has_pacman === false) {
+    invoke("open_url", { url: "https://github.com/CaptSilver/wallpaper-engine-kde-plugin/releases" });
+  } else {
+    runAction("install_or_update_plugin", t("act_plugin_title"));
+  }
+});
 
 document.getElementById("switch-auto-gm").addEventListener("click", () =>
   runAction("set_auto_game_mode", t("act_auto_gm_title"), {
@@ -765,12 +865,28 @@ document.getElementById("switch-tray").addEventListener("click", () =>
     enable: !(lastStatus && lastStatus.minimize_to_tray),
   })
 );
+document.getElementById("switch-autocheck").addEventListener("click", () => {
+  autoCheckEnabled = !autoCheckEnabled;
+  try {
+    localStorage.setItem("we_kde_auto_check", autoCheckEnabled ? "1" : "0");
+  } catch (_) {}
+  applySmartUI();
+  if (autoCheckEnabled && !lastUpdates) {
+    refreshUpdates(true);
+  }
+});
 
 document.getElementById("btn-save-autogame").addEventListener("click", () => {
   const delay = Number(document.getElementById("sel-restore-delay").value) || 5;
-  const raw = document.getElementById("inp-exceptions").value || "";
-  const exceptions = raw.split(/[,\n]+/).map((s) => s.trim()).filter(Boolean);
-  runAction("save_autogame_settings", t("btn_save_autogame"), { exceptions, restoreDelaySec: delay });
+  const rawExc = document.getElementById("inp-exceptions").value || "";
+  const exceptions = rawExc.split(/[,\n]+/).map((s) => s.trim()).filter(Boolean);
+  const rawInc = (document.getElementById("inp-include") && document.getElementById("inp-include").value) || "";
+  const includeProcesses = rawInc.split(/[,\n]+/).map((s) => s.trim()).filter(Boolean);
+  runAction("save_autogame_settings", t("btn_save_autogame"), {
+    exceptions,
+    includeProcesses,
+    restoreDelaySec: delay,
+  });
 });
 
 document.getElementById("slider-fps").addEventListener("input", (e) => {
@@ -929,6 +1045,7 @@ document.getElementById("btn-copy-bench").addEventListener("click", async () => 
   try {
     await navigator.clipboard.writeText(text);
     btn.textContent = t("btn_bench_copied");
+    showToast(`✓ ${t("btn_bench_copied")}`);
     setTimeout(() => { btn.textContent = t("btn_copy_bench"); }, 2000);
   } catch (err) {
     appendLog(`✗ ${err}`, true);
@@ -952,6 +1069,7 @@ async function runCleanupAction(cmdName, label, feedbackElId, onSuccess = null) 
     const res = await invoke(cmdName);
     const msg = actionMsg(res);
     appendLog(`${res.ok ? "✓" : "✗"} ${msg}`, !res.ok);
+    showToast(`${res.ok ? "✓" : "✗"} ${msg}`, !res.ok);
     if (res.output) appendLog(res.output);
     const fb = document.getElementById(feedbackElId);
     if (fb) {
@@ -1000,6 +1118,7 @@ document.getElementById("btn-copy-diag").addEventListener("click", async () => {
     const report = await invoke("generate_diagnostics");
     await navigator.clipboard.writeText(report);
     btn.textContent = t("btn_diag_copied");
+    showToast(`✓ ${t("btn_diag_copied")}`);
     setTimeout(() => { btn.textContent = t("btn_copy_diag"); }, 2000);
   } catch (err) {
     appendLog(`✗ ${err}`, true);
@@ -1007,7 +1126,7 @@ document.getElementById("btn-copy-diag").addEventListener("click", async () => {
 });
 
 document.getElementById("btn-clear-log").addEventListener("click", () => {
-  document.getElementById("log-output").textContent = lang === "pt" ? "Pronto." : "Ready.";
+  document.getElementById("log-output").textContent = t("log_ready");
 });
 
 /* Shortcut Recorder */
@@ -1077,11 +1196,15 @@ async function initApp() {
     appendLog(`i18n load error: ${err}`, true);
   }
   applyLang();
-  refreshStatus().then(() => refreshUpdates(false));
+  refreshStatus().then(() => {
+    if (autoCheckEnabled) refreshUpdates(false);
+  });
   setInterval(() => {
     if (!isBusy) refreshStatus();
   }, 4000);
-  setInterval(() => refreshUpdates(true), AUTO_CHECK_MS);
+  setInterval(() => {
+    if (autoCheckEnabled) refreshUpdates(true);
+  }, AUTO_CHECK_MS);
 }
 
 initApp();

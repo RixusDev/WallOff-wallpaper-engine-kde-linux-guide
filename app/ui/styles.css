@@ -120,6 +120,10 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 5px;
+  position: sticky;
+  top: 8px;
+  z-index: 30;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
 }
 
 .tab-btn {
@@ -207,6 +211,90 @@ body {
   margin: 0;
   font-size: 14.5px;
   font-weight: 700;
+}
+
+.panel-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  flex-wrap: wrap;
+}
+
+.panel-summary::-webkit-details-marker {
+  display: none;
+}
+
+.panel-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-summary-title h2 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.panel-chevron {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--text-muted);
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.panel-collapsible[open] > .panel-summary .panel-chevron {
+  transform: rotate(90deg);
+  color: var(--primary);
+}
+
+.panel-body {
+  margin-top: 12px;
+}
+
+/* Floating Toast Notifications */
+.toast-container {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  max-width: 360px;
+}
+
+.toast {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: #132033;
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  animation: toastIn 0.18s ease-out;
+}
+
+.toast.error {
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .panel-sub {
@@ -1084,6 +1172,21 @@ body {
   margin-top: 4px;
   font-size: 11.5px;
   color: var(--accent);
+}
+
+.release-notes-pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow-y: auto;
 }
 
 /* Buttons */

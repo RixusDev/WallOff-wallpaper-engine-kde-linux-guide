@@ -378,6 +378,13 @@ pub fn format_freed_mb(bytes: u64) -> String {
     }
 }
 
+pub fn build_sha256sums_url(owner: &str, repo: &str, tag: &str) -> String {
+    format!(
+        "https://github.com/{}/{}/releases/download/{}/SHA256SUMS.txt",
+        owner, repo, tag
+    )
+}
+
 pub fn median_u64(values: &[u64]) -> Option<u64> {
     if values.is_empty() {
         return None;
@@ -509,5 +516,9 @@ mod tests {
         assert_eq!(format_freed_mb(0), "0.0 MB");
         assert_eq!(format_freed_mb(5 * 1024 * 1024), "5.0 MB");
         assert_eq!(format_freed_mb(150 * 1024 * 1024), "150 MB");
+        assert_eq!(
+            build_sha256sums_url("RixusDev", "wallpaper-engine-kde-linux-guide", "v1.5.0"),
+            "https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases/download/v1.5.0/SHA256SUMS.txt"
+        );
     }
 }

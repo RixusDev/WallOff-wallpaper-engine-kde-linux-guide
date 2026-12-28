@@ -421,6 +421,7 @@ pub fn apply_gamer_preset_sync(fps: u32, msaa_off: bool) -> ActionResult {
 
 pub fn save_autogame_settings_sync(
     exceptions: Vec<String>,
+    include_processes: Vec<String>,
     restore_delay_sec: u32,
 ) -> ActionResult {
     let cfg_dir = home_dir().join(".config/we-kde-helper");
@@ -433,19 +434,33 @@ pub fn save_autogame_settings_sync(
     }
 
     let delay = clamp_restore_delay(restore_delay_sec);
-    let cleaned: Vec<String> = exceptions
+    let cleaned_exc: Vec<String> = exceptions
+        .into_iter()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty() && !s.contains('\n'))
+        .collect();
+    let cleaned_inc: Vec<String> = include_processes
         .into_iter()
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty() && !s.contains('\n'))
         .collect();
 
-    let ignore_content = if cleaned.is_empty() {
+    let ignore_content = if cleaned_exc.is_empty() {
         "# Process names or Steam AppIds ignored by Auto Game Mode (431960 is always ignored)\n"
             .to_string()
     } else {
         format!(
             "# Process names or Steam AppIds ignored by Auto Game Mode (431960 is always ignored)\n{}\n",
-            cleaned.join("\n")
+            cleaned_exc.join("\n")
+        )
+    };
+    let include_content = if cleaned_inc.is_empty() {
+        "# Extra process names that trigger Auto Game Mode (native Linux games, emulators, etc.)\n"
+            .to_string()
+    } else {
+        format!(
+            "# Extra process names that trigger Auto Game Mode (native Linux games, emulators, etc.)\n{}\n",
+            cleaned_inc.join("\n")
         )
     };
 
@@ -453,6 +468,13 @@ pub fn save_autogame_settings_sync(
         return ActionResult::err(
             "Erro ao salvar lista de exceções.",
             "Failed to save exceptions list.",
+            e.to_string(),
+        );
+    }
+    if let Err(e) = fs::write(cfg_dir.join("autogame-include.txt"), include_content) {
+        return ActionResult::err(
+            "Erro ao salvar lista de processos extras.",
+            "Failed to save extra processes list.",
             e.to_string(),
         );
     }
@@ -466,16 +488,23 @@ pub fn save_autogame_settings_sync(
 
     ActionResult::ok(
         format!(
-            "Preferências do Modo Automático salvas (atraso: {}s, exceções: {}).",
+            "Preferências do Modo Automático salvas (atraso: {}s, exceções: {}, extras: {}).",
             delay,
-            cleaned.len()
+            cleaned_exc.len(),
+            cleaned_inc.len()
         ),
         format!(
-            "Auto Game Mode settings saved (delay: {}s, exceptions: {}).",
+            "Auto Game Mode settings saved (delay: {}s, exceptions: {}, extra processes: {}).",
             delay,
-            cleaned.len()
+            cleaned_exc.len(),
+            cleaned_inc.len()
         ),
-        format!("delay={}s | exceptions={}", delay, cleaned.join(", ")),
+        format!(
+            "delay={}s | exceptions={} | include={}",
+            delay,
+            cleaned_exc.join(", "),
+            cleaned_inc.join(", ")
+        ),
     )
 }
 

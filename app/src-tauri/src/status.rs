@@ -28,6 +28,7 @@ pub struct SystemStatus {
     pub wallpaper_fps: Option<u32>,
     pub wallpaper_msaa_off: Option<bool>,
     pub autogame_exceptions: Vec<String>,
+    pub autogame_include: Vec<String>,
     pub autogame_restore_delay_sec: u32,
     pub last_vram_saved_mb: Option<u64>,
     pub last_vram_saved_at: Option<String>,
@@ -38,6 +39,7 @@ pub struct SystemStatus {
     pub gpu_vendor: Option<String>,
     pub monitor_count: u32,
     pub vulkan_device_lost_detected: bool,
+    pub has_pacman: bool,
 }
 
 pub fn get_local_commit() -> Option<String> {
@@ -350,6 +352,10 @@ fn read_monitor_count() -> u32 {
     .unwrap_or(1)
 }
 
+pub fn has_pacman_installed() -> bool {
+    run_cmd("pacman", &["--version"]).is_ok()
+}
+
 fn detect_recent_vk_device_lost() -> bool {
     run_cmd(
         "journalctl",
@@ -389,6 +395,9 @@ pub fn get_system_status_sync() -> SystemStatus {
 
     let cfg_dir = home.join(".config/we-kde-helper");
     let autogame_exceptions = fs::read_to_string(cfg_dir.join("autogame-ignore.txt"))
+        .map(|s| parse_ignore_list(&s))
+        .unwrap_or_default();
+    let autogame_include = fs::read_to_string(cfg_dir.join("autogame-include.txt"))
         .map(|s| parse_ignore_list(&s))
         .unwrap_or_default();
     let autogame_restore_delay_sec = fs::read_to_string(cfg_dir.join("autogame-delay.txt"))
@@ -433,6 +442,7 @@ pub fn get_system_status_sync() -> SystemStatus {
         wallpaper_fps,
         wallpaper_msaa_off,
         autogame_exceptions,
+        autogame_include,
         autogame_restore_delay_sec,
         last_vram_saved_mb,
         last_vram_saved_at,
@@ -443,6 +453,7 @@ pub fn get_system_status_sync() -> SystemStatus {
         gpu_vendor: gpu.gpu_vendor,
         monitor_count: read_monitor_count(),
         vulkan_device_lost_detected: detect_recent_vk_device_lost(),
+        has_pacman: has_pacman_installed(),
     }
 }
 
@@ -494,7 +505,7 @@ pub fn generate_diagnostics_sync() -> String {
          - **Local Repo:** {}\n\
          - **LC_NUMERIC=C Fix:** {}\n\
          - **Global Fullscreen Pause:** {}\n\
-         - **Auto Game Mode:** {} (Restore delay: {}s, Exceptions: {})\n\
+         - **Auto Game Mode:** {} (Restore delay: {}s, Exceptions: {}, Extra processes: {})\n\
          - **Battery Mode:** {} (Battery detected: {})\n\
          - **Minimize to Tray:** {}\n\
          - **Wallpaper Preset:** FPS={}, MSAA={}\n\
@@ -516,6 +527,7 @@ pub fn generate_diagnostics_sync() -> String {
         if status.auto_game_mode_active { "Enabled" } else { "Disabled" },
         status.autogame_restore_delay_sec,
         status.autogame_exceptions.len(),
+        status.autogame_include.len(),
         if status.battery_mode_active { "Enabled" } else { "Disabled" },
         if status.has_battery { "Yes" } else { "No" },
         if status.minimize_to_tray { "Enabled" } else { "Disabled" },

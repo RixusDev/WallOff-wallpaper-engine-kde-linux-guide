@@ -98,9 +98,12 @@ async fn apply_gamer_preset(fps: u32, msaa_off: bool) -> ActionResult {
 #[tauri::command]
 async fn save_autogame_settings(
     exceptions: Vec<String>,
+    include_processes: Option<Vec<String>>,
     restore_delay_sec: u32,
 ) -> ActionResult {
-    spawn_action(move || actions::save_autogame_settings_sync(exceptions, restore_delay_sec)).await
+    let inc = include_processes.unwrap_or_default();
+    spawn_action(move || actions::save_autogame_settings_sync(exceptions, inc, restore_delay_sec))
+        .await
 }
 
 #[tauri::command]

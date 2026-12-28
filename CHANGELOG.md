@@ -2,6 +2,23 @@
 
 All notable changes to **WallOff** (formerly *Wallpaper Engine KDE Helper*) and the accompanying scripts are documented here.
 
+## [1.5.0] - 2026-12-28
+
+### Added
+- **Smarter, safer App & Plugin updater**:
+  - **Release readiness check**: verifies that `SHA256SUMS.txt` is uploaded before flagging a new WallOff update, preventing 404 errors while GitHub Actions is still building a newly tagged release.
+  - **What's New preview**: collapsible **What's new in this version** release notes box + GitHub release link directly inside the **Updates** tab when an update is available.
+  - **Step-by-step update progress bar**: shows live download, SHA-256 verification, and install stages in the **Updates** tab during **Update App** and **Update All**.
+  - **Automatic `.bak` rollback backup**: saves the previous executable as `we-kde-helper.bak` (or `<file>.AppImage.bak`) before replacing it during self-update.
+  - **Non-Arch distro detection (`has_pacman`)**: on Fedora, Ubuntu/Kubuntu, openSUSE, and other non-Arch distros, turns the KDE Plugin button into **View guide (non-Arch) ↗** instead of failing on `pacman`.
+  - **Optional auto-update toggle (offline mode)**: new **Automatically check for updates** switch in **Maintenance**; when OFF, WallOff makes zero automatic network calls (only checks GitHub when clicking **Check** manually).
+- **Auto Game Mode extra process list (`autogame-include.txt`)**: configure additional process names (native Linux games, emulators like `retroarch`, `dolphin-emu`, `rpcs3`, `prismlauncher`) that trigger Auto Game Mode alongside Steam/Proton/Gamescope/Wine.
+- **Collapsible sections, sticky tabs & floating toast notifications**: made **Gamer** and **Maintenance** sections collapsible (`Recommendations & Tips` and `Uninstall` start collapsed by default), made the top tab navigation sticky while scrolling, added 3-second floating toast notifications for instant action feedback, and clarified **Restart Plasma + Clear Shaders** with the `Reloads Plasma` badge.
+
+### Fixed
+- **Automatic cleanup of temporary plugin package**: removes `/tmp/wallpaper-engine-kde-plugin-latest.pkg.tar.zst` immediately after `pacman -U` completes (success or failure).
+- **100% Spanish UI polish**: fixed `Modo Jogo` → `Modo Juego` status pills, localized placeholders, and localized initial/cleared activity log messages across PT, EN, and ES.
+
 ## [1.4.3] - 2026-12-25
 
 ### Added

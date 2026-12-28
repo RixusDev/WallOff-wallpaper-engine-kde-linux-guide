@@ -173,7 +173,7 @@
       <section class="grid-summary">
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_app">Aplicativo</span>
-          <strong id="val-app">v1.4.3</strong>
+          <strong id="val-app">v1.5.0</strong>
         </div>
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_plugin">Plugin KDE</span>
@@ -190,15 +190,19 @@
     <!-- TAB 2: GAMER                                              -->
     <!-- ========================================================= -->
     <main id="tab-gamer" class="tab-panel" role="tabpanel">
-      <section class="panel panel-gamer">
-        <div class="panel-header">
-          <h2 data-i18n="sec_gamer">Controles Gamer</h2>
+      <details class="panel panel-gamer panel-collapsible" open>
+        <summary class="panel-summary">
+          <div class="panel-summary-title">
+            <span class="panel-chevron" aria-hidden="true">▸</span>
+            <h2 data-i18n="sec_gamer">Controles Gamer</h2>
+          </div>
           <div class="pill-row">
             <span id="pill-auto-gm" class="pill">Auto: OFF</span>
             <span id="pill-gm" class="pill">Modo Jogo: OFF</span>
             <span id="pill-gp" class="pill">Pausa Global: OFF</span>
           </div>
-        </div>
+        </summary>
+        <div class="panel-body">
 
         <div class="actions-grid">
           <!-- Auto Game Mode + collapsible Advanced -->
@@ -232,6 +236,10 @@
                 <label class="cfg-field cfg-field-grow">
                   <span data-i18n="lbl_exceptions">Exceções (AppId ou processo):</span>
                   <input id="inp-exceptions" class="cfg-input" type="text" placeholder="ex: Launcher, battle.net, 123456" />
+                </label>
+                <label class="cfg-field cfg-field-grow">
+                  <span data-i18n="lbl_include_procs">Processos extras (jogos nativos / emuladores):</span>
+                  <input id="inp-include" class="cfg-input" type="text" placeholder="ex: retroarch, dolphin-emu, rpcs3, prismlauncher" />
                 </label>
                 <button id="btn-save-autogame" class="btn btn-secondary btn-sm" type="button" data-i18n="btn_save_autogame">Salvar</button>
               </div>
@@ -348,20 +356,25 @@
             </div>
           </div>
         </div>
-      </section>
+        </div>
+      </details>
 
       <!-- VISUAL VRAM SAVINGS BENCHMARK -->
-      <section class="panel bench-panel">
-        <div class="panel-header">
-          <div>
-            <h2 data-i18n="act_bench_title">Teste de Economia de VRAM</h2>
-            <p class="panel-sub" data-i18n="act_bench_desc">Mediana de 3 leituras antes e depois do Modo Jogo (~3s, restaura sozinho).</p>
+      <details class="panel bench-panel panel-collapsible" open>
+        <summary class="panel-summary">
+          <div class="panel-summary-title">
+            <span class="panel-chevron" aria-hidden="true">▸</span>
+            <div>
+              <h2 data-i18n="act_bench_title">Teste de Economia de VRAM</h2>
+              <p class="panel-sub" data-i18n="act_bench_desc">Mediana de 3 leituras antes e depois do Modo Jogo (~3s, restaura sozinho).</p>
+            </div>
           </div>
-          <div class="btn-group">
+          <div class="btn-group" onclick="event.stopPropagation();">
             <button id="btn-copy-bench" class="btn btn-secondary btn-sm hidden" type="button" data-i18n="btn_copy_bench">Copiar resultado</button>
             <button id="btn-vram-bench" class="btn btn-accent" type="button" data-i18n="btn_vram_bench">Testar Economia</button>
           </div>
-        </div>
+        </summary>
+        <div class="panel-body">
 
         <!-- Disabled reason notice (visible whenever Run VRAM Test is disabled) -->
         <div id="bench-lock-note" class="bench-lock-note hidden"></div>
@@ -424,7 +437,8 @@
           </div>
           <button id="btn-clear-gamer-cache" class="btn btn-warn btn-sm" type="button" data-i18n="btn_clear_gamer_cache">🧹 Limpar Cache/Temp Gamer</button>
         </div>
-      </section>
+        </div>
+      </details>
     </main>
 
     <!-- ========================================================= -->
@@ -441,6 +455,13 @@
           <div>
             <strong data-i18n="kconfig_warn_title">Aviso de compatibilidade do Plugin KDE</strong>
             <span id="kconfig-warn-detail" data-i18n="kconfig_warn_desc">Há atualização pendente do KDE Frameworks (kconfig). Rode 'sudo pacman -Syu' antes de atualizar o plugin.</span>
+          </div>
+        </div>
+
+        <div id="update-progress" class="bench-progress hidden" style="margin-bottom: 12px;">
+          <div id="update-step-label" class="bench-step-label">...</div>
+          <div class="bench-progress-track">
+            <div id="update-progress-fill" class="bench-progress-fill"></div>
           </div>
         </div>
 
@@ -471,17 +492,26 @@
             </div>
           </div>
 
-          <div class="action-item">
-            <div>
-              <h3>
-                <span data-i18n="act_app_title">Aplicativo (WallOff)</span>
-                <span id="st-badge-app" class="status-pill">...</span>
-              </h3>
-              <p id="sub-app" data-i18n="act_app_desc">Baixa a última versão com verificação SHA-256 obrigatória.</p>
+          <div class="action-item toggle-row-stacked">
+            <div class="toggle-row-main">
+              <div>
+                <h3>
+                  <span data-i18n="act_app_title">Aplicativo (WallOff)</span>
+                  <span id="st-badge-app" class="status-pill">...</span>
+                </h3>
+                <p id="sub-app" data-i18n="act_app_desc">Baixa a última versão com verificação SHA-256 obrigatória.</p>
+              </div>
+              <div class="btn-group">
+                <button id="btn-sync-app" class="btn btn-uptodate" type="button" disabled data-i18n="app_uptodate_btn">Atualizado ✓</button>
+              </div>
             </div>
-            <div class="btn-group">
-              <button id="btn-sync-app" class="btn btn-uptodate" type="button" disabled data-i18n="app_uptodate_btn">Atualizado ✓</button>
-            </div>
+            <details id="app-release-notes-box" class="advanced-box hidden">
+              <summary data-i18n="release_notes_summary">O que há de novo nesta versão</summary>
+              <pre id="app-release-notes-text" class="release-notes-pre"></pre>
+              <div style="margin-top: 8px;">
+                <button id="btn-open-release" class="btn btn-ghost btn-xs" type="button" data-i18n="btn_open_release">Ver Release no GitHub ↗</button>
+              </div>
+            </details>
           </div>
         </div>
       </section>
@@ -491,11 +521,15 @@
     <!-- TAB 4: MANUTENÇÃO (MAINTENANCE, TIPS, LOG & UNINSTALL)    -->
     <!-- ========================================================= -->
     <main id="tab-maintenance" class="tab-panel" role="tabpanel">
-      <section class="panel">
-        <div class="panel-header">
-          <h2 data-i18n="sec_optional">Configurações e Manutenção</h2>
+      <details class="panel panel-collapsible" open>
+        <summary class="panel-summary">
+          <div class="panel-summary-title">
+            <span class="panel-chevron" aria-hidden="true">▸</span>
+            <h2 data-i18n="sec_optional">Configurações e Manutenção</h2>
+          </div>
           <span id="pill-lc" class="pill">LC_NUMERIC=C</span>
-        </div>
+        </summary>
+        <div class="panel-body">
 
         <div class="actions-grid">
           <div class="action-item">
@@ -537,9 +571,25 @@
             </div>
           </div>
 
+          <div class="action-item toggle-row">
+            <div>
+              <h3 data-i18n="act_autocheck_title">Verificar atualizações automaticamente</h3>
+              <p data-i18n="act_autocheck_desc">Consulta o GitHub ao abrir e a cada 15 minutos. Desligue para rodar totalmente offline (verificação apenas manual).</p>
+            </div>
+            <div class="switch-wrap">
+              <span id="lbl-switch-autocheck" class="switch-state on">ON</span>
+              <button id="switch-autocheck" class="toggle-switch" type="button" role="switch" aria-checked="true" aria-label="Verificar atualizações automaticamente">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+          </div>
+
           <div class="action-item">
             <div>
-              <h3 data-i18n="act_cache_title">Limpar Cache de Shaders</h3>
+              <h3>
+                <span data-i18n="act_cache_title">Reiniciar Plasma + Limpar Shaders</span>
+                <span class="tag-note" data-i18n="tag_reloads_plasma">Recarrega Plasma</span>
+              </h3>
               <p data-i18n="act_cache_desc">Limpa ~/.cache/wescene-renderer e reinicia o plasmashell.</p>
             </div>
             <div class="btn-group">
@@ -560,14 +610,19 @@
             <div id="cleanup-feedback" class="cleanup-feedback hidden"></div>
           </div>
         </div>
-      </section>
-
-      <!-- Tips (compact collapsible or scannable) -->
-      <section class="panel panel-tips">
-        <div class="panel-header">
-          <h2 data-i18n="sec_tips">Recomendações e Dicas</h2>
-          <span class="pill" data-i18n="tips_badge">Guia rápido</span>
         </div>
+      </details>
+
+      <!-- Tips (collapsed by default) -->
+      <details class="panel panel-tips panel-collapsible">
+        <summary class="panel-summary">
+          <div class="panel-summary-title">
+            <span class="panel-chevron" aria-hidden="true">▸</span>
+            <h2 data-i18n="sec_tips">Recomendações e Dicas</h2>
+          </div>
+          <span class="pill" data-i18n="tips_badge">Guia rápido</span>
+        </summary>
+        <div class="panel-body">
         <div class="tips-grid">
           <div class="tip-card">
             <div class="tip-title" data-i18n="tip1_title">🎮 GPUs de 8 GB e jogos pesados</div>
@@ -586,29 +641,37 @@
             <p data-i18n="tip4_desc">Para ativar só em um jogo: ~/.local/bin/wallpaper-game-mode.sh on &amp;&amp; %command%; ~/.local/bin/wallpaper-game-mode.sh off</p>
           </div>
         </div>
-      </section>
+        </div>
+      </details>
 
       <!-- Collapsible Log & Diagnostics (collapsed by default, opens on error or click) -->
-      <section class="panel">
-        <details id="log-details" class="log-details">
-          <summary class="log-summary">
-            <span data-i18n="log_title">Log de Execução e Diagnóstico</span>
-            <div class="btn-group" onclick="event.stopPropagation();">
-              <button id="btn-auto-logs" class="btn btn-secondary btn-xs" type="button" data-i18n="btn_auto_logs">Log do Automático</button>
-              <button id="btn-copy-diag" class="btn btn-secondary btn-xs" type="button" data-i18n="btn_copy_diag">Copiar Diagnóstico</button>
-              <button id="btn-clear-log" class="btn btn-ghost btn-xs" type="button" data-i18n="btn_clear_log">Limpar</button>
-            </div>
-          </summary>
+      <details id="log-details" class="panel panel-collapsible log-details">
+        <summary class="panel-summary">
+          <div class="panel-summary-title">
+            <span class="panel-chevron" aria-hidden="true">▸</span>
+            <h2 data-i18n="log_title">Log de Execução e Diagnóstico</h2>
+          </div>
+          <div class="btn-group" onclick="event.stopPropagation();">
+            <button id="btn-auto-logs" class="btn btn-secondary btn-xs" type="button" data-i18n="btn_auto_logs">Log do Automático</button>
+            <button id="btn-copy-diag" class="btn btn-secondary btn-xs" type="button" data-i18n="btn_copy_diag">Copiar Diagnóstico</button>
+            <button id="btn-clear-log" class="btn btn-ghost btn-xs" type="button" data-i18n="btn_clear_log">Limpar</button>
+          </div>
+        </summary>
+        <div class="panel-body">
           <pre id="log-output" class="log-box">Pronto.</pre>
-        </details>
-      </section>
-
-      <!-- Danger Zone: Uninstall -->
-      <section class="panel panel-danger">
-        <div class="panel-header">
-          <h2 data-i18n="sec_uninstall">Desinstalação</h2>
-          <span class="danger-hint" data-i18n="uninstall_safe_hint">Wallpapers do Steam nunca são apagados</span>
         </div>
+      </details>
+
+      <!-- Danger Zone: Uninstall (collapsed by default to prevent accidental clicks) -->
+      <details class="panel panel-danger panel-collapsible">
+        <summary class="panel-summary">
+          <div class="panel-summary-title">
+            <span class="panel-chevron" aria-hidden="true">▸</span>
+            <h2 data-i18n="sec_uninstall">Desinstalação</h2>
+          </div>
+          <span class="danger-hint" data-i18n="uninstall_safe_hint">Wallpapers do Steam nunca são apagados</span>
+        </summary>
+        <div class="panel-body">
 
         <div class="uninstall-group-label" data-i18n="un_group_optional">Itens opcionais</div>
         <div class="uninstall-grid">
@@ -666,7 +729,8 @@
           </div>
           <button id="btn-uninstall-all" class="btn btn-danger" type="button" data-i18n="btn_uninstall_all">Desinstalar Tudo</button>
         </div>
-      </section>
+        </div>
+      </details>
     </main>
 
     <footer class="footer">
@@ -705,6 +769,8 @@
       <button id="btn-modal-restart" class="btn btn-accent" type="button" data-i18n="btn_restart_now">Reiniciar Agora</button>
     </div>
   </dialog>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>

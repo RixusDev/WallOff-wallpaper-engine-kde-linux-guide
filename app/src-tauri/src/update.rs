@@ -1,9 +1,9 @@
 use crate::common::{
-    curl_json, git_remote_main_sha, github_latest_release_tag, home_dir, is_newer_version,
-    parse_sha256_for_asset, repo_dir, restart_plasmashell, run_cmd, ActionResult, APP_VERSION,
-    PLUGIN_REPO, REPO_NAME, REPO_OWNER, REPO_URL, REPO_WEB_URL, WE_PLUGIN_ID,
+    build_sha256sums_url, curl_json, git_remote_main_sha, github_latest_release_tag, home_dir,
+    is_newer_version, parse_sha256_for_asset, repo_dir, restart_plasmashell, run_cmd, ActionResult,
+    APP_VERSION, PLUGIN_REPO, REPO_NAME, REPO_OWNER, REPO_URL, REPO_WEB_URL, WE_PLUGIN_ID,
 };
-use crate::status::{get_installed_plugin_version, get_local_commit};
+use crate::status::{get_installed_plugin_version, get_local_commit, has_pacman_installed};
 use serde::Serialize;
 use std::env;
 use std::fs;
@@ -16,6 +16,7 @@ pub struct UpdateStatus {
     pub app_update_available: bool,
     pub app_download_url: Option<String>,
     pub app_release_notes: Option<String>,
+    pub app_release_url: Option<String>,
     pub local_commit: Option<String>,
     pub remote_commit: Option<String>,
     pub remote_commit_message: Option<String>,
@@ -54,11 +55,44 @@ pub fn check_updates_sync() -> UpdateStatus {
             REPO_OWNER, REPO_NAME, tag
         )
     });
+    let app_release_url = latest_app_tag.as_ref().map(|tag| {
+        format!(
+            "https://github.com/{}/{}/releases/tag/{}",
+            REPO_OWNER, REPO_NAME, tag
+        )
+    });
 
-    let app_update_available = latest_app_tag
+    // Only flag app_update_available once SHA256SUMS.txt is actually uploaded (avoids 404 while CI builds a new release)
+    let is_newer_app = latest_app_tag
         .as_deref()
         .map(|tag| is_newer_version(tag, APP_VERSION))
         .unwrap_or(false);
+    let app_update_available = if is_newer_app {
+        if let Some(tag) = latest_app_tag.as_deref() {
+            let sums_url = build_sha256sums_url(REPO_OWNER, REPO_NAME, tag);
+            run_cmd("curl", &["-fsSLI", "--max-time", "8", "-o", "/dev/null", &sums_url]).is_ok()
+        } else {
+            false
+        }
+    } else {
+        false
+    };
+
+    // Optional release notes preview (silent fallback on rate limit so update check never fails)
+    let app_release_notes = if app_update_available {
+        latest_app_tag.as_deref().and_then(|tag| {
+            let api_url = format!(
+                "https://api.github.com/repos/{}/{}/releases/tags/{}",
+                REPO_OWNER, REPO_NAME, tag
+            );
+            curl_json(&api_url)
+                .ok()
+                .and_then(|v| v.get("body").and_then(|b| b.as_str()).map(|s| s.trim().to_string()))
+                .filter(|s| !s.is_empty())
+        })
+    } else {
+        None
+    };
 
     let latest_plugin_tag = match github_latest_release_tag(PLUGIN_REPO) {
         Ok(tag) => Some(tag),
@@ -79,7 +113,8 @@ pub fn check_updates_sync() -> UpdateStatus {
         latest_app_tag,
         app_update_available,
         app_download_url,
-        app_release_notes: None,
+        app_release_notes,
+        app_release_url,
         local_commit,
         remote_commit,
         remote_commit_message: None,
@@ -248,6 +283,16 @@ pub fn update_app_sync() -> ActionResult {
     };
 
     let _ = run_cmd("chmod", &["+x", &tmp_str]);
+
+    // Save a .bak copy of the current executable for quick rollback if needed
+    let mut bak_note = String::new();
+    if target_path.is_file() {
+        let bak_path = PathBuf::from(format!("{}.bak", target_path.to_string_lossy()));
+        if fs::copy(&target_path, &bak_path).is_ok() {
+            bak_note = format!("\nBackup: {}", bak_path.to_string_lossy());
+        }
+    }
+
     if let Err(e) = fs::rename(&tmp_path, &target_path) {
         let _ = fs::remove_file(&tmp_path);
         return ActionResult::err(
@@ -267,15 +312,24 @@ pub fn update_app_sync() -> ActionResult {
             tag
         ),
         format!(
-            "Asset: {}\nTarget: {}\nSHA-256: {}",
+            "Asset: {}\nTarget: {}\nSHA-256: {}{}",
             asset_name,
             target_path.to_string_lossy(),
-            verified_hash
+            verified_hash,
+            bak_note
         ),
     )
 }
 
 pub fn install_or_update_plugin_sync() -> ActionResult {
+    if !has_pacman_installed() {
+        return ActionResult::err(
+            "Instalação automática do plugin via pacman está disponível apenas em distros base Arch/CachyOS. Em Fedora, Ubuntu/Kubuntu ou openSUSE, siga o guia de compilação na página do CaptSilver.",
+            "Automatic plugin installation via pacman is only available on Arch/CachyOS-based distros. On Fedora, Ubuntu/Kubuntu, or openSUSE, follow the build guide on CaptSilver's GitHub repository.",
+            format!("https://github.com/{}/releases", PLUGIN_REPO),
+        );
+    }
+
     if let Some(pending) = crate::status::check_kconfig_update_warning() {
         return ActionResult::err(
             "Aviso de compatibilidade: há atualização pendente do KDE Frameworks (kconfig). Rode 'sudo pacman -Syu' antes de atualizar o plugin para evitar tela de configurações em branco.",
@@ -349,7 +403,7 @@ pub fn install_or_update_plugin_sync() -> ActionResult {
         let _ = fs::remove_dir_all(&stale);
     }
 
-    match run_cmd("pkexec", &["pacman", "-U", "--noconfirm", tmp_pkg]) {
+    let res = match run_cmd("pkexec", &["pacman", "-U", "--noconfirm", tmp_pkg]) {
         Ok(out) => {
             let _ = fs::remove_dir_all(home_dir().join(".cache/wescene-renderer"));
             let _ = restart_plasmashell();
@@ -364,5 +418,7 @@ pub fn install_or_update_plugin_sync() -> ActionResult {
             "Failed to install via pacman (ensure you are on up-to-date Arch/CachyOS with pacman -Syu).",
             e,
         ),
-    }
+    };
+    let _ = fs::remove_file(tmp_pkg);
+    res
 }

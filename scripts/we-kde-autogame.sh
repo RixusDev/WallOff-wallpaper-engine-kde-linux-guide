@@ -11,6 +11,7 @@ set -euo pipefail
 GM_SCRIPT="${HOME}/.local/bin/wallpaper-game-mode.sh"
 CFG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/we-kde-helper"
 IGNORE_FILE="${CFG_DIR}/autogame-ignore.txt"
+INCLUDE_FILE="${CFG_DIR}/autogame-include.txt"
 DELAY_FILE="${CFG_DIR}/autogame-delay.txt"
 BATTERY_FILE="${CFG_DIR}/battery-mode.txt"
 POLL_SECONDS=3
@@ -138,6 +139,24 @@ detect_trigger_reason() {
             echo "Wine/Proton: ${found}"
             return 0
         fi
+    fi
+
+    # 5. User-configured extra processes (native Linux games, emulators, etc.)
+    if [ -r "$INCLUDE_FILE" ]; then
+        local inc
+        while IFS= read -r inc; do
+            inc="${inc%%#*}"
+            inc=$(printf '%s' "$inc" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+            [ -z "$inc" ] && continue
+            matches=$(pgrep -afi -- "$inc" 2>/dev/null | grep -Ev 'we-kde-autogame|pgrep' || true)
+            if [ -n "$matches" ]; then
+                found=$(find_non_ignored_match "$matches" || true)
+                if [ -n "$found" ]; then
+                    echo "Custom process (${inc}): ${found}"
+                    return 0
+                fi
+            fi
+        done < "$INCLUDE_FILE"
     fi
 
     return 1

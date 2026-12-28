@@ -24,13 +24,13 @@
 
 This repository includes **WallOff** (formerly *Wallpaper Engine KDE Helper*, `app/`), a lightweight native Linux desktop app built with **Tauri v2 (Rust + HTML/CSS/JS)** organized into **4 clean tabs** (**Home**, **Gamer**, **Updates**, **Maintenance**) in **English, Portuguese, and Spanish**:
 
-- **Home tab**: one-sentence status summary, live **GPU / VRAM Monitor** (AMD sysfs + NVIDIA `nvidia-smi`), 1-click **Game Mode** hero button, last measured VRAM savings, and guided onboarding if anything is missing.
+- **Home tab**: one-sentence status summary, live **GPU / VRAM Monitor** (AMD sysfs + NVIDIA `nvidia-smi`), 1-click **Game Mode** hero button, quick emergency **Clear & Restart** button, automatic **`VK_ERROR_DEVICE_LOST` crash detector + 1-click Safe Mode**, last measured VRAM savings, and guided onboarding if anything is missing.
 - **Gamer tab**:
-  - **Automatic Game Mode** (`we-kde-autogame.service`, `systemd --user`) with collapsible **Advanced** settings (configurable restore delay `0s`–`30s` and process/AppId exceptions list).
-  - **Manual Game Mode** (per-monitor state preservation; locked while Auto Mode is ON), **Laptop Battery Mode**, **Global Fullscreen Pause**, and **KDE-style FPS Slider (`5–60 FPS` with magnetic snap) + `MSAA Off`**.
-  - **Visual VRAM Savings Benchmark (~3s)**: takes the median of 3 readings before and after Game Mode, guarantees wallpaper restoration even on error, shows proportional before/after bars + hero MB freed (`%` of total GPU VRAM), and includes **Copy result**.
-- **Updates tab**: numeric tab badge when updates are pending, `kconfig` / KDE Frameworks compatibility warning before updating the plugin, and **Update All (Safe Order)**.
-- **Maintenance tab**: `LC_NUMERIC=C` fix, custom global Game Mode shortcut recorder, optional **Minimize to System Tray on Close** (OFF by default = 0 MB RAM when closed), shader cache cleanup, quick tips, collapsible Activity Log + **Auto Service Logs** + **Copy Diagnostics**, and organized **Safe Uninstall** (Steam wallpapers are never touched). See [CHANGELOG.md](CHANGELOG.md).
+  - **Automatic Game Mode** (`we-kde-autogame.service`, `systemd --user`) with collapsible **Advanced** settings (configurable restore delay `0s`–`30s`, process/AppId exceptions, and **extra process list** for native Linux games & emulators like `retroarch`, `dolphin-emu`, `rpcs3`).
+  - **Manual Game Mode** (per-monitor state preservation; locked while Auto Mode is ON), **Laptop Battery Mode**, **Global Fullscreen Pause**, and **KDE-style FPS Slider (`5–60 FPS` with magnetic snap) + `MSAA Off`** with **hardware-aware risk alerts** (based on GPU VRAM & monitor count, with 1-click *Apply Recommended* and detailed comparison table).
+  - **Visual VRAM Savings Benchmark (~3s)**: takes the median of 3 readings before and after Game Mode, guarantees wallpaper restoration even on error, shows proportional before/after bars + hero MB/GB freed (`%` of total GPU VRAM), **Copy result**, and **Clear Gamer Cache/Temp**.
+- **Updates tab**: numeric tab badge when updates are pending, **What's New** release notes preview, step-by-step update progress bar, automatic `.bak` rollback backup, **Restart Now** notice after updating, `kconfig` / KDE Frameworks compatibility warning, non-Arch distro detection (Fedora/Ubuntu/openSUSE guide), and **Update All (Safe Order)**.
+- **Maintenance tab**: collapsible sections & sticky tab bar, `LC_NUMERIC=C` fix, custom global Game Mode shortcut recorder, optional **Minimize to System Tray on Close** (OFF by default = 0 MB RAM when closed), optional **Auto-update check toggle** (turn OFF for 100% offline use), **3 safe cleanup buttons** (Cache, Temp Files, Cache + Temp), quick tips, collapsible Activity Log + **Auto Service Logs** + **Copy Diagnostics**, and organized **Safe Uninstall** (Steam wallpapers are never touched). See [CHANGELOG.md](CHANGELOG.md).
 
 #### Screenshots (sample data — v1.4.1)
 
@@ -186,7 +186,7 @@ Only verified reports are listed below. Tested a different distro or GPU (especi
 
 ## Alternatives
 
-This Helper is designed for users who want to keep using the **native KDE Plasma 6 wallpaper plugin (`CaptSilver`)** inside KDE's Desktop Settings. If you prefer a standalone wallpaper manager outside `plasmashell` (or use GNOME, Hyprland, Niri, COSMIC, or Sway), check out **[Waywallen](https://github.com/waywallen/waywallen)** + **[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine)**.
+**WallOff** is designed for users who want to keep using the **native KDE Plasma 6 wallpaper plugin (`CaptSilver`)** inside KDE's Desktop Settings. If you prefer a standalone wallpaper manager outside `plasmashell` (or use GNOME, Hyprland, Niri, COSMIC, or Sway), check out **[Waywallen](https://github.com/waywallen/waywallen)** + **[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine)**.
 
 ---
 
