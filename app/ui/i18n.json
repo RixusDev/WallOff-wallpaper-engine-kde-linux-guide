@@ -209,6 +209,9 @@
     "preset_gamer_title": "🎮 Gamer Equilibrado",
     "preset_gamer_sub": "Fluidez + economia em 8 GB",
     "preset_active_badge": "Ativo ✓",
+    "kde_plugin_warn_title": "⚠️ Plugin KDE não instalado neste PC",
+    "kde_plugin_not_found": "Instale o plugin oficial do CaptSilver direto por aqui para usar o modo KDE Nativo integrado ao Plasma.",
+    "btn_install_kde_plugin": "Instalar Plugin KDE",
     "waywallen_warn_title": "⚠️ Waywallen não instalado neste PC",
     "btn_install_waywallen": "Instalar Waywallen",
     "btn_download_waywallen": "Baixar AppImage ↗",
@@ -239,7 +242,7 @@
     "high_ram_title": "⚠️ Uso elevado de RAM no plasmashell",
     "high_ram_desc": "O Plasma acumulou bastante RAM com wallpapers animados. Reinicie o Plasma para devolver a memória.",
     "card_ram_label": "RAM (Sistema & Shell)",
-    "lock_requires_kde": "🔒 Requer Plugin KDE (aba Atualizações)",
+    "lock_requires_kde": "🔒 Requer Plugin KDE (instale abaixo ou em Atualizações)",
     "lock_requires_waywallen": "🔒 Requer Waywallen (instale abaixo ou em Atualizações)"
   },
   "en": {
@@ -452,6 +455,9 @@
     "preset_gamer_title": "🎮 Balanced Gamer",
     "preset_gamer_sub": "Smooth + light on 8 GB GPUs",
     "preset_active_badge": "Active ✓",
+    "kde_plugin_warn_title": "⚠️ KDE Plugin is not installed on this PC",
+    "kde_plugin_not_found": "Install the official CaptSilver plugin directly here to use Native KDE mode inside Plasma.",
+    "btn_install_kde_plugin": "Install KDE Plugin",
     "waywallen_warn_title": "⚠️ Waywallen is not installed on this PC",
     "btn_install_waywallen": "Install Waywallen",
     "btn_download_waywallen": "Download AppImage ↗",
@@ -482,7 +488,7 @@
     "high_ram_title": "⚠️ High plasmashell RAM usage",
     "high_ram_desc": "Plasma has accumulated significant RAM from animated wallpapers. Restart Plasma to reclaim memory.",
     "card_ram_label": "RAM (System & Shell)",
-    "lock_requires_kde": "🔒 Requires KDE Plugin (Updates tab)",
+    "lock_requires_kde": "🔒 Requires KDE Plugin (install below or in Updates)",
     "lock_requires_waywallen": "🔒 Requires Waywallen (install below or in Updates)"
   },
   "es": {
@@ -695,6 +701,9 @@
     "preset_gamer_title": "🎮 Gamer Equilibrado",
     "preset_gamer_sub": "Fluidez + ahorro en 8 GB",
     "preset_active_badge": "Activo ✓",
+    "kde_plugin_warn_title": "⚠️ Plugin KDE no está instalado en este PC",
+    "kde_plugin_not_found": "Instala el plugin oficial de CaptSilver directamente aquí para usar el modo KDE Nativo en Plasma.",
+    "btn_install_kde_plugin": "Instalar Plugin KDE",
     "waywallen_warn_title": "⚠️ Waywallen no está instalado en este PC",
     "btn_install_waywallen": "Instalar Waywallen",
     "btn_download_waywallen": "Descargar AppImage ↗",
@@ -725,7 +734,7 @@
     "high_ram_title": "⚠️ Alto consumo de RAM en plasmashell",
     "high_ram_desc": "Plasma acumuló mucha RAM con fondos animados. Reinicia Plasma para liberar la memoria.",
     "card_ram_label": "RAM (Sistema y Shell)",
-    "lock_requires_kde": "🔒 Requiere Plugin KDE (pestaña Actualizaciones)",
+    "lock_requires_kde": "🔒 Requiere Plugin KDE (instálalo abajo o en Actualizaciones)",
     "lock_requires_waywallen": "🔒 Requiere Waywallen (instálalo abajo o en Actualizaciones)"
   }
 }

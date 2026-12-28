@@ -2,6 +2,12 @@
 
 All notable changes to **WallOff** (formerly *Wallpaper Engine KDE Helper*) and the accompanying scripts are documented here.
 
+## [1.6.2] - 2026-12-28
+
+### Fixed & Improved
+- **Prevent activating "Waywallen Only" when Waywallen is not installed**: locks the **Waywallen Only** card with the same clear `🔒 Requires Waywallen` hint as **Hybrid Mode**, guards `set_backend_mode_sync` in Rust, and automatically falls back to `Native KDE` in system status if Waywallen was removed while selected.
+- **Mirrored 1-click KDE Plugin install banner in Wallpaper Backend**: whenever the CaptSilver KDE plugin is missing, displays an amber **Install KDE Plugin** banner directly below the Backend cards (mirroring the Waywallen install banner; if both are missing, both banners appear side by side).
+
 ## [1.6.1] - 2026-12-28
 
 ### Improved

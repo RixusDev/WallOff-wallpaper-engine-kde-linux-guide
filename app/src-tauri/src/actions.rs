@@ -1229,6 +1229,13 @@ pub fn set_backend_mode_sync(mode: String) -> ActionResult {
         "hybrid" => "hybrid",
         _ => "kde",
     };
+    if (clean == "waywallen" || clean == "hybrid") && !crate::status::is_waywallen_installed() {
+        return ActionResult::err(
+            "Waywallen não está instalado. Instale-o abaixo ou na aba Atualizações primeiro.",
+            "Waywallen is not installed. Install it below or in the Updates tab first.",
+            "waywallen_installed=false",
+        );
+    }
     let cfg_dir = home_dir().join(".config/we-kde-helper");
     if let Err(e) = fs::create_dir_all(&cfg_dir) {
         return ActionResult::err(

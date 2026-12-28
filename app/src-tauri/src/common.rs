@@ -100,6 +100,8 @@ pub fn translate_en_to_es(en: &str) -> String {
             "Error al actualizar Waywallen vía Flatpak.".to_string(),
         "Failed to install Waywallen via Flatpak." =>
             "Error al instalar Waywallen vía Flatpak.".to_string(),
+        "Waywallen is not installed. Install it below or in the Updates tab first." =>
+            "Waywallen no está instalado. Instálalo abajo o en la pestaña Actualizaciones primero.".to_string(),
         "Game Mode and global shortcut removed successfully!" =>
             "¡Modo Juego y atajo global eliminados con éxito!".to_string(),
         "Recent Auto Game Mode service logs:" =>

@@ -205,7 +205,7 @@
       <section class="grid-summary">
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_app">Aplicativo</span>
-          <strong id="val-app">v1.6.1</strong>
+          <strong id="val-app">v1.6.2</strong>
         </div>
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_plugin">Plugin KDE</span>
@@ -699,7 +699,7 @@
                 </div>
                 <span class="backend-rec-tag" data-i18n="backend_kde_rec">Recomendado p/ AMD / Integrado</span>
                 <span class="preset-card-sub" data-i18n="backend_kde_desc">Tudo direto nas opções do Plasma + Modo Jogo zerando a VRAM.</span>
-                <span id="lock-bk-kde" class="backend-lock-hint hidden" data-i18n="lock_requires_kde">🔒 Requer Plugin KDE (aba Atualizações)</span>
+                <span id="lock-bk-kde" class="backend-lock-hint hidden" data-i18n="lock_requires_kde">🔒 Requer Plugin KDE (instale abaixo ou em Atualizações)</span>
               </button>
 
               <button id="btn-backend-hybrid" class="preset-card preset-eco" type="button">
@@ -719,7 +719,18 @@
                 </div>
                 <span class="backend-rec-tag" data-i18n="backend_ww_rec">Gerenciamento independente</span>
                 <span class="preset-card-sub" data-i18n="backend_ww_desc">Waywallen controla pausa e telas; WallOff instala, atualiza e monitora VRAM.</span>
+                <span id="lock-bk-waywallen" class="backend-lock-hint hidden" data-i18n="lock_requires_waywallen">🔒 Requer Waywallen (instale abaixo ou em Atualizações)</span>
               </button>
+            </div>
+            <div id="kde-plugin-note" class="alert-bar alert-warn hidden" style="margin-top: 4px;">
+              <div>
+                <strong data-i18n="kde_plugin_warn_title">⚠️ Plugin KDE não instalado neste PC</strong>
+                <span data-i18n="kde_plugin_not_found">Instale o plugin oficial do CaptSilver direto por aqui para usar o modo KDE Nativo integrado ao Plasma.</span>
+              </div>
+              <div class="btn-group">
+                <button id="btn-install-kde-backend" class="btn btn-accent btn-sm" type="button" data-i18n="btn_install_kde_plugin">Instalar Plugin KDE</button>
+                <button id="btn-open-captsilver" class="btn btn-ghost btn-xs" type="button">GitHub ↗</button>
+              </div>
             </div>
             <div id="waywallen-note" class="alert-bar alert-warn hidden" style="margin-top: 4px;">
               <div>

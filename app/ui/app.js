@@ -530,18 +530,24 @@ function applySmartUI() {
   const badgeGpKde = document.getElementById("badge-gp-kde-only");
   const badgePresetKde = document.getElementById("badge-preset-kde-only");
   if (btnBkKde && btnBkHyb && btnBkWw) {
-    btnBkKde.classList.toggle("active", backendMode === "kde");
-    btnBkHyb.classList.toggle("active", backendMode === "hybrid");
-    btnBkWw.classList.toggle("active", backendMode === "waywallen");
-    if (badgeBkKde) badgeBkKde.classList.toggle("hidden", backendMode !== "kde");
-    if (badgeBkHyb) badgeBkHyb.classList.toggle("hidden", backendMode !== "hybrid");
-    if (badgeBkWw) badgeBkWw.classList.toggle("hidden", backendMode !== "waywallen");
+    const isKdeActive = backendMode === "kde" && pluginInstalled;
+    const isHybActive = backendMode === "hybrid" && waywallenFound;
+    const isWwActive = backendMode === "waywallen" && waywallenFound;
+    btnBkKde.classList.toggle("active", isKdeActive);
+    btnBkHyb.classList.toggle("active", isHybActive);
+    btnBkWw.classList.toggle("active", isWwActive);
+    if (badgeBkKde) badgeBkKde.classList.toggle("hidden", !isKdeActive);
+    if (badgeBkHyb) badgeBkHyb.classList.toggle("hidden", !isHybActive);
+    if (badgeBkWw) badgeBkWw.classList.toggle("hidden", !isWwActive);
     btnBkKde.disabled = !pluginInstalled;
     btnBkHyb.disabled = !waywallenFound;
+    btnBkWw.disabled = !waywallenFound;
     const lockKde = document.getElementById("lock-bk-kde");
     const lockHyb = document.getElementById("lock-bk-hybrid");
+    const lockWw = document.getElementById("lock-bk-waywallen");
     if (lockKde) lockKde.classList.toggle("hidden", pluginInstalled);
     if (lockHyb) lockHyb.classList.toggle("hidden", waywallenFound);
+    if (lockWw) lockWw.classList.toggle("hidden", waywallenFound);
     const activeLabel =
       backendMode === "hybrid"
         ? t("backend_hybrid")
@@ -554,6 +560,15 @@ function applySmartUI() {
     }
     if (wwNote) {
       wwNote.classList.toggle("hidden", waywallenFound);
+    }
+    const kdeNote = document.getElementById("kde-plugin-note");
+    const btnInstKdeBk = document.getElementById("btn-install-kde-backend");
+    if (kdeNote) {
+      kdeNote.classList.toggle("hidden", pluginInstalled);
+    }
+    if (btnInstKdeBk) {
+      btnInstKdeBk.textContent =
+        lastStatus && lastStatus.has_pacman === false ? t("btn_plugin_non_arch") : t("btn_install_kde_plugin");
     }
     if (btnInstWw) {
       btnInstWw.textContent = hasFlatpak ? t("btn_install_waywallen") : t("btn_download_waywallen");
@@ -1127,6 +1142,16 @@ document.getElementById("btn-uninstall-waywallen").addEventListener("click", () 
 );
 document.getElementById("btn-open-waywallen").addEventListener("click", () =>
   invoke("open_url", { url: "https://github.com/waywallen/waywallen" })
+);
+document.getElementById("btn-install-kde-backend").addEventListener("click", () => {
+  if (lastStatus && lastStatus.has_pacman === false) {
+    invoke("open_url", { url: "https://github.com/CaptSilver/wallpaper-engine-kde-plugin/releases" });
+  } else {
+    runAction("install_or_update_plugin", t("act_plugin_title"));
+  }
+});
+document.getElementById("btn-open-captsilver").addEventListener("click", () =>
+  invoke("open_url", { url: "https://github.com/CaptSilver/wallpaper-engine-kde-plugin" })
 );
 document.getElementById("btn-ultra-eco").addEventListener("click", () => {
   selectedFps = 15;

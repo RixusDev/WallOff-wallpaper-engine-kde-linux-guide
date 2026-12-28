@@ -486,13 +486,19 @@ pub fn get_system_status_sync() -> SystemStatus {
             }
         })
         .unwrap_or_else(|_| "all".to_string());
-    let backend_mode = fs::read_to_string(cfg_dir.join("backend-mode.txt"))
+    let waywallen_installed = is_waywallen_installed();
+    let saved_backend = fs::read_to_string(cfg_dir.join("backend-mode.txt"))
         .map(|s| match s.trim() {
             "waywallen" => "waywallen".to_string(),
             "hybrid" => "hybrid".to_string(),
             _ => "kde".to_string(),
         })
         .unwrap_or_else(|_| "kde".to_string());
+    let backend_mode = if (saved_backend == "waywallen" || saved_backend == "hybrid") && !waywallen_installed {
+        "kde".to_string()
+    } else {
+        saved_backend
+    };
     let state_dir = home.join(".local/state/we-kde-helper");
     let state_file_path = state_dir.join("game-mode-state.txt");
     let state_file_exists = state_file_path.exists();
@@ -577,7 +583,7 @@ pub fn get_system_status_sync() -> SystemStatus {
         has_pacman: has_pacman_installed(),
         game_mode_scope,
         backend_mode,
-        waywallen_installed: is_waywallen_installed(),
+        waywallen_installed,
         has_flatpak: has_flatpak_installed(),
         plasma_ram_mb,
         waywallen_ram_mb,
