@@ -36,9 +36,9 @@
 ### Instalación rápida (1 comando)
 Instala el binario (con **verificación SHA-256 obligatoria** vía `SHA256SUMS.txt`), icono y acceso directo en el menú de KDE:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-guide/main/scripts/install-app.sh | bash
+curl -fsSL https://raw.githubusercontent.com/RixusDev/WallOff-wallpaper-engine-kde-linux-guide/main/scripts/install-app.sh | bash
 ```
-O descarga el **`.AppImage`** / binario `we-kde-helper` directamente en **[GitHub Releases](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)**. Historial completo en [CHANGELOG.md](CHANGELOG.md).
+O descarga el **`.AppImage`** / binario `we-kde-helper` directamente en **[GitHub Releases](https://github.com/RixusDev/WallOff-wallpaper-engine-kde-linux-guide/releases)**. Historial completo en [CHANGELOG.md](CHANGELOG.md).
 
 > **Dependencias del binario nativo:** En Arch / CachyOS, el binario nativo requiere `webkit2gtk-4.1` y (opcionalmente, para el icono en la bandeja) `libayatana-appindicator`:
 > ```bash

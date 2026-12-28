@@ -5,8 +5,8 @@ BIN_DIR="${HOME}/.local/bin"
 ICON_DIR="${HOME}/.local/share/icons/hicolor/256x256/apps"
 PIX_DIR="${HOME}/.local/share/pixmaps"
 APP_DIR="${HOME}/.local/share/applications"
-LATEST_URL="https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases/latest"
-ICON_URL="https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-guide/main/app/src-tauri/icons/icon.png"
+LATEST_URL="https://github.com/RixusDev/WallOff-wallpaper-engine-kde-linux-guide/releases/latest"
+ICON_URL="https://raw.githubusercontent.com/RixusDev/WallOff-wallpaper-engine-kde-linux-guide/main/app/src-tauri/icons/icon.png"
 
 mkdir -p "$BIN_DIR" "$ICON_DIR" "$PIX_DIR" "$APP_DIR"
 
@@ -15,7 +15,7 @@ EFFECTIVE_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$LATEST_URL" 2>/
 TAG="${EFFECTIVE_URL##*/releases/tag/}"
 DL_URL=""
 if [ -n "$TAG" ] && [ "$TAG" != "$EFFECTIVE_URL" ]; then
-    DL_URL="https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases/download/${TAG}/we-kde-helper"
+    DL_URL="https://github.com/RixusDev/WallOff-wallpaper-engine-kde-linux-guide/releases/download/${TAG}/we-kde-helper"
 fi
 
 if [ -n "$DL_URL" ]; then
@@ -30,7 +30,7 @@ if [ -n "$DL_URL" ]; then
 
     curl -fL -o "$TMP_BIN" "$DL_URL"
 
-    SUMS_URL="https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases/download/${TAG}/SHA256SUMS.txt"
+    SUMS_URL="https://github.com/RixusDev/WallOff-wallpaper-engine-kde-linux-guide/releases/download/${TAG}/SHA256SUMS.txt"
     if ! curl -fsSL -o "$TMP_SUMS" "$SUMS_URL"; then
         echo "Erro: não foi possível baixar SHA256SUMS.txt da release ${TAG}. Instalação abortada por segurança." >&2
         exit 1

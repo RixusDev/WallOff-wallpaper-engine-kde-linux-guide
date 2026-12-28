@@ -41,9 +41,9 @@ This repository includes **WallOff** (formerly *Wallpaper Engine KDE Helper*, `a
 ### Quick install (1 command)
 Install the binary (with **mandatory fail-closed SHA-256 verification** against `SHA256SUMS.txt`), icon, and KDE menu shortcut in one step:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-guide/main/scripts/install-app.sh | bash
+curl -fsSL https://raw.githubusercontent.com/RixusDev/WallOff-wallpaper-engine-kde-linux-guide/main/scripts/install-app.sh | bash
 ```
-Or download the **`.AppImage`** / native `we-kde-helper` binary directly from **[GitHub Releases](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)** (on first launch, the app automatically installs its icon and KDE menu shortcut; AppImage self-update is supported).
+Or download the **`.AppImage`** / native `we-kde-helper` binary directly from **[GitHub Releases](https://github.com/RixusDev/WallOff-wallpaper-engine-kde-linux-guide/releases)** (on first launch, the app automatically installs its icon and KDE menu shortcut; AppImage self-update is supported).
 
 > **Runtime dependencies (native binary):** On Arch / CachyOS, the native binary needs `webkit2gtk-4.1` and (optionally, for the system tray icon) `libayatana-appindicator`:
 > ```bash
