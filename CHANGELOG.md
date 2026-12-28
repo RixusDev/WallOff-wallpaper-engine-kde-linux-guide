@@ -2,6 +2,13 @@
 
 All notable changes to **WallOff** (formerly *Wallpaper Engine KDE Helper*) and the accompanying scripts are documented here.
 
+## [1.6.1] - 2026-12-28
+
+### Improved
+- **Direct 1-click Waywallen installation in Updates & Backend section**:
+  - The **Waywallen (Flatpak)** row in the **Updates** tab is now always visible (marked as `Optional` when not installed, with a direct **Install Waywallen** button — never counted as a pending update or triggered by *Update All* unless already installed).
+  - The amber **Install Waywallen** banner in **Maintenance → Wallpaper Backend** is now always shown whenever Waywallen is missing (even while on Native KDE), so users who want **Hybrid Mode** can install Waywallen in 1 click right underneath the cards without switching to *Waywallen Only* first.
+
 ## [1.6.0] - 2026-12-28
 
 ### Added

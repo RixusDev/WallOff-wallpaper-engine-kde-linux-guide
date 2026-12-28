@@ -427,28 +427,33 @@ function applySmartUI() {
     notesBox.classList.add("hidden");
   }
 
-  // Optional Waywallen (Flatpak) Updates row — visible ONLY when Waywallen is installed
+  // Optional Waywallen (Flatpak) Updates row — always visible (Install when missing, Update when installed)
   const rowUpdWw = document.getElementById("row-upd-waywallen");
   const stWw = document.getElementById("st-badge-waywallen");
   const btnUpdWw = document.getElementById("btn-sync-waywallen");
   const wwInstalledNow = Boolean(lastStatus && lastStatus.waywallen_installed);
   const wwNeedsUpdate = Boolean(lastUpdates && lastUpdates.waywallen_update_available);
+  const hasFlatpakNow = !lastStatus || lastStatus.has_flatpak !== false;
   if (rowUpdWw) {
-    rowUpdWw.classList.toggle("hidden", !wwInstalledNow);
-    if (wwInstalledNow) {
-      if (wwNeedsUpdate) {
-        stWw.className = "status-pill avail";
-        stWw.textContent = t("update_avail");
-        btnUpdWw.disabled = false;
-        btnUpdWw.className = "btn btn-primary";
-        btnUpdWw.textContent = t("btn_update_waywallen");
-      } else {
-        stWw.className = "status-pill ok";
-        stWw.textContent = t("up_to_date");
-        btnUpdWw.disabled = true;
-        btnUpdWw.className = "btn btn-uptodate";
-        btnUpdWw.textContent = t("app_uptodate_btn");
-      }
+    rowUpdWw.classList.remove("hidden");
+    if (!wwInstalledNow) {
+      stWw.className = "status-pill";
+      stWw.textContent = t("optional_not_installed");
+      btnUpdWw.disabled = false;
+      btnUpdWw.className = "btn btn-secondary";
+      btnUpdWw.textContent = hasFlatpakNow ? t("btn_install_waywallen") : t("btn_download_waywallen");
+    } else if (wwNeedsUpdate) {
+      stWw.className = "status-pill avail";
+      stWw.textContent = t("update_avail");
+      btnUpdWw.disabled = false;
+      btnUpdWw.className = "btn btn-primary";
+      btnUpdWw.textContent = t("btn_update_waywallen");
+    } else {
+      stWw.className = "status-pill ok";
+      stWw.textContent = t("up_to_date");
+      btnUpdWw.disabled = true;
+      btnUpdWw.className = "btn btn-uptodate";
+      btnUpdWw.textContent = t("app_uptodate_btn");
     }
   }
 
@@ -548,7 +553,7 @@ function applySmartUI() {
       badgeWw.textContent = activeLabel;
     }
     if (wwNote) {
-      wwNote.classList.toggle("hidden", waywallenFound || backendMode === "kde");
+      wwNote.classList.toggle("hidden", waywallenFound);
     }
     if (btnInstWw) {
       btnInstWw.textContent = hasFlatpak ? t("btn_install_waywallen") : t("btn_download_waywallen");
@@ -1196,9 +1201,15 @@ document.getElementById("btn-install-plugin").addEventListener("click", () => {
     runAction("install_or_update_plugin", t("act_plugin_title"));
   }
 });
-document.getElementById("btn-sync-waywallen").addEventListener("click", () =>
-  runAction("update_waywallen", t("btn_update_waywallen"))
-);
+document.getElementById("btn-sync-waywallen").addEventListener("click", () => {
+  if (lastStatus && lastStatus.waywallen_installed) {
+    runAction("update_waywallen", t("btn_update_waywallen"));
+  } else if (lastStatus && lastStatus.has_flatpak === false) {
+    invoke("open_url", { url: "https://github.com/waywallen/waywallen/releases" });
+  } else {
+    runAction("install_waywallen", t("btn_install_waywallen"));
+  }
+});
 
 document.getElementById("switch-auto-gm").addEventListener("click", () =>
   runAction("set_auto_game_mode", t("act_auto_gm_title"), {

@@ -215,7 +215,8 @@
     "un_waywallen_title": "Waywallen (Flatpak)",
     "un_waywallen_desc": "Remove o Waywallen via Flatpak e volta o motor para KDE Nativo.",
     "act_waywallen_upd_title": "Waywallen (Flatpak)",
-    "act_waywallen_upd_desc": "Atualiza o motor opcional Waywallen via Flathub (visível apenas quando instalado).",
+    "act_waywallen_upd_desc": "Instala ou atualiza o motor opcional Waywallen via Flathub (necessário para Modo Misto).",
+    "optional_not_installed": "Opcional",
     "btn_update_waywallen": "Atualizar Waywallen",
     "backend_hybrid": "Modo Misto",
     "gamer_backend_title": "🔌 Motor de Wallpaper (KDE Nativo / Modo Misto / Waywallen)",
@@ -239,7 +240,7 @@
     "high_ram_desc": "O Plasma acumulou bastante RAM com wallpapers animados. Reinicie o Plasma para devolver a memória.",
     "card_ram_label": "RAM (Sistema & Shell)",
     "lock_requires_kde": "🔒 Requer Plugin KDE (aba Atualizações)",
-    "lock_requires_waywallen": "🔒 Requer Waywallen (clique em Só Waywallen p/ instalar)"
+    "lock_requires_waywallen": "🔒 Requer Waywallen (instale abaixo ou em Atualizações)"
   },
   "en": {
     "subtitle": "Optimizer & Game Mode for KDE Plasma 6",
@@ -457,7 +458,8 @@
     "un_waywallen_title": "Waywallen (Flatpak)",
     "un_waywallen_desc": "Removes Waywallen via Flatpak and switches backend back to Native KDE.",
     "act_waywallen_upd_title": "Waywallen (Flatpak)",
-    "act_waywallen_upd_desc": "Updates the optional Waywallen backend via Flathub (visible only when installed).",
+    "act_waywallen_upd_desc": "Installs or updates the optional Waywallen backend via Flathub (required for Hybrid Mode).",
+    "optional_not_installed": "Optional",
     "btn_update_waywallen": "Update Waywallen",
     "backend_hybrid": "Hybrid Mode",
     "gamer_backend_title": "🔌 Wallpaper Backend (Native KDE / Hybrid / Waywallen)",
@@ -481,7 +483,7 @@
     "high_ram_desc": "Plasma has accumulated significant RAM from animated wallpapers. Restart Plasma to reclaim memory.",
     "card_ram_label": "RAM (System & Shell)",
     "lock_requires_kde": "🔒 Requires KDE Plugin (Updates tab)",
-    "lock_requires_waywallen": "🔒 Requires Waywallen (click Waywallen Only to install)"
+    "lock_requires_waywallen": "🔒 Requires Waywallen (install below or in Updates)"
   },
   "es": {
     "subtitle": "Optimizador y Modo Juego para KDE Plasma 6",
@@ -699,7 +701,8 @@
     "un_waywallen_title": "Waywallen (Flatpak)",
     "un_waywallen_desc": "Elimina Waywallen vía Flatpak y vuelve el motor a KDE Nativo.",
     "act_waywallen_upd_title": "Waywallen (Flatpak)",
-    "act_waywallen_upd_desc": "Actualiza el motor opcional Waywallen vía Flathub (visible solo si está instalado).",
+    "act_waywallen_upd_desc": "Instala o actualiza el motor opcional Waywallen vía Flathub (necesario para Modo Mixto).",
+    "optional_not_installed": "Opcional",
     "btn_update_waywallen": "Actualizar Waywallen",
     "backend_hybrid": "Modo Mixto",
     "gamer_backend_title": "🔌 Motor de Fondos (KDE Nativo / Modo Mixto / Waywallen)",
@@ -723,6 +726,6 @@
     "high_ram_desc": "Plasma acumuló mucha RAM con fondos animados. Reinicia Plasma para liberar la memoria.",
     "card_ram_label": "RAM (Sistema y Shell)",
     "lock_requires_kde": "🔒 Requiere Plugin KDE (pestaña Actualizaciones)",
-    "lock_requires_waywallen": "🔒 Requiere Waywallen (pulsa Solo Waywallen para instalar)"
+    "lock_requires_waywallen": "🔒 Requiere Waywallen (instálalo abajo o en Actualizaciones)"
   }
 }
