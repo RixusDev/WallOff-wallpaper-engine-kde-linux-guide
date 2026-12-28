@@ -32,7 +32,7 @@ Este repositório inclui o **WallOff** (anteriormente *Wallpaper Engine KDE Help
 - **Aba Atualizações:** badge numérico quando houver novidade, preview de **"O que há de novo"**, barra de progresso por etapas, backup `.bak` automático, aviso com botão **Reiniciar Agora** após atualizar, aviso de compatibilidade do `kconfig`/KDE Frameworks, detecção de distros fora do Arch (guia para Fedora/Ubuntu/openSUSE) e **Atualizar Tudo (Ordem Segura)**.
 - **Aba Manutenção:** seções recolhíveis e barra de abas fixa no topo, Fix `LC_NUMERIC=C`, gravador de atalho global, **Manter na Bandeja ao Fechar** (opcional, desligado por padrão = 0 MB RAM ao fechar), opção de **desligar verificação automática** (modo 100% offline), **3 botões de limpeza segura** (Cache, Temporários, Ambos), dicas rápidas, Log recolhido + **Log do Automático** + **Copiar Diagnóstico** e **Desinstalação segura** em 3 grupos (seus wallpapers do Steam nunca são apagados). Veja o [CHANGELOG.md](CHANGELOG.md).
 
-#### Capturas de tela (dados de exemplo — v1.4.1)
+#### Capturas de tela (dados de exemplo — v1.5.0)
 
 | Aba Início | Aba Gamer & Teste de VRAM |
 | :---: | :---: |

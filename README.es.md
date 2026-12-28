@@ -27,7 +27,7 @@
 - **Actualizaciones**: badge de novedades, vista previa de **Novedades**, barra de progreso, respaldo `.bak` automático, aviso con botón **Reiniciar Ahora** tras actualizar, aviso de compatibilidad de `kconfig`/KDE Frameworks, detección de distros no-Arch (guía para Fedora/Ubuntu/openSUSE) y **Actualizar Todo (Orden Seguro)**.
 - **Mantenimiento**: secciones desplegables y barra de pestañas fija, Fix `LC_NUMERIC=C`, grabador de atajo global, **Minimizar a la bandeja al cerrar** (opcional, desactivado por defecto = 0 MB RAM), interruptor para **desactivar la comprobación automática** (uso 100% sin conexión), **3 botones de limpieza segura** (Caché, Temporales, Ambos), registro del servicio automático, botón **Copiar Diagnóstico** y **Desinstalación segura** organizada (tus fondos de Steam nunca se borran).
 
-#### Capturas de pantalla (datos de ejemplo — v1.4.1)
+#### Capturas de pantalla (datos de ejemplo — v1.5.0)
 
 | Pestaña Inicio | Pestaña Gamer y Prueba de VRAM |
 | :---: | :---: |

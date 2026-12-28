@@ -32,7 +32,7 @@ This repository includes **WallOff** (formerly *Wallpaper Engine KDE Helper*, `a
 - **Updates tab**: numeric tab badge when updates are pending, **What's New** release notes preview, step-by-step update progress bar, automatic `.bak` rollback backup, **Restart Now** notice after updating, `kconfig` / KDE Frameworks compatibility warning, non-Arch distro detection (Fedora/Ubuntu/openSUSE guide), and **Update All (Safe Order)**.
 - **Maintenance tab**: collapsible sections & sticky tab bar, `LC_NUMERIC=C` fix, custom global Game Mode shortcut recorder, optional **Minimize to System Tray on Close** (OFF by default = 0 MB RAM when closed), optional **Auto-update check toggle** (turn OFF for 100% offline use), **3 safe cleanup buttons** (Cache, Temp Files, Cache + Temp), quick tips, collapsible Activity Log + **Auto Service Logs** + **Copy Diagnostics**, and organized **Safe Uninstall** (Steam wallpapers are never touched). See [CHANGELOG.md](CHANGELOG.md).
 
-#### Screenshots (sample data — v1.4.1)
+#### Screenshots (sample data — v1.5.0)
 
 | Home Tab | Gamer Tab & VRAM Benchmark |
 | :---: | :---: |
